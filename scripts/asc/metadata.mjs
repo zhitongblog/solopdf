@@ -25,10 +25,10 @@ const zhHans = {
   promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
-• 修复单页模式翻页与页码同步:新增单指左右滑动翻页手势,修复工具栏上一页/下一页按钮与页码显示不同步的问题,并优化移动端页码数字键盘体验
-• 原生矢量 PDF 打印:macOS 改用系统 PDFKit 原生矢量打印(自动适配纸张与旋转,解决排版错位),iOS 同步支持原生 AirPrint 打印
-• macOS 原生菜单栏:补齐文件(打开、打印、关闭标签页)、编辑(查找)与视图(缩放、全屏)原生菜单项
-• 修复设置面板切换连续滚动/单页翻页/双页对开不立即生效的问题`,
+• 轻量学术文献管理:书架新增「学术列表」表格视图,展示论文标题、作者、年份、期刊与 DOI,支持切换未读/在读/已精读状态、一键批量提取 PDF 元数据及按 DOI/arXiv 联网补全
+• 整库 BibTeX 导出/导入与全局快搜引用(Cmd+Shift+K):支持书架一键导出 references.bib 或导入 .bib 自动关联本地 PDF;任意界面一键快搜论文并复制 LaTeX / Pandoc / BibTeX / APA / GB/T 7714 引用
+• 文内引文穿透与图表钉到分屏:悬停或点击文中 [12] 参考文献预览时自动匹配本地书架,一键打开或并排对照;预览图表/公式时可一键钉到同文档分屏对照阅读
+• 移动端双指缩放与原生打印:新增双指捏合缩放与双击缩放,工具栏原生矢量打印按钮现已全平台可用`,
 };
 
 const zhHant = {
@@ -46,10 +46,10 @@ const zhHant = {
   promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
-• 修復單頁模式翻頁與頁碼同步:新增單指左右滑動翻頁手勢,修復工具列上一頁/下一頁按鈕與頁碼顯示不同步的問題,並優化行動端頁碼數字鍵盤體驗
-• 原生向量 PDF 列印:macOS 改用系統 PDFKit 原生向量列印(自動適配紙張與旋轉,解決排版錯位),iOS 同步支援原生 AirPrint 列印
-• macOS 原生選單列:補齊檔案(開啟、列印、關閉分頁)、編輯(尋找)與檢視(縮放、全螢幕)原生選單項目
-• 修復設定面板切換連續捲動/單頁翻頁/雙頁對開不立即生效的問題`,
+• 輕量學術文獻管理:書架新增「學術列表」表格檢視,顯示論文標題、作者、年份、期刊與 DOI,支援切換未讀/在讀/已精讀狀態、一鍵批次提取 PDF 中繼資料及按 DOI/arXiv 聯網補全
+• 整庫 BibTeX 匯出/匯入與全域快搜引用(Cmd+Shift+K):支援書架一鍵匯出 references.bib 或匯入 .bib 自動關聯本地 PDF;任意介面一鍵快搜論文並複製 LaTeX / Pandoc / BibTeX / APA / GB/T 7714 引用
+• 文內引文穿透與圖表釘到分割畫面:懸停或點擊文中 [12] 參考文獻預覽時自動匹配本地書架,一鍵開啟或並排對照;預覽圖表/公式時可一鍵釘到同文件分割畫面對照閱讀
+• 行動端雙指縮放與原生列印:新增雙指捏合縮放與雙擊縮放,工具列原生向量列印按鈕現已全平台可用`,
 };
 
 const enUS = {
@@ -67,10 +67,10 @@ Everything runs on your device. No data collection.`,
   promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
-• Paged-Mode Navigation & Touch Swipe: added horizontal swipe page turning in PDF paged mode, fixed toolbar prev/next buttons and page number sync, and enabled numeric keypad for page-number input on mobile
-• Native Vector PDF Printing: switched macOS printing to native PDFKit (crisp vector output with auto-scale & auto-rotate, fixing alignment issues) and added native AirPrint support on iOS
-• macOS Native Menu Bar: added standard File (Open, Print, Close Tab), Edit (Find), View (Zoom, Fullscreen), and Settings menu items
-• Fixed layout settings (continuous/paged, single/facing spread) in Settings not applying immediately to open tabs`,
+• Lightweight Academic Library: toggle between Cover Grid and Academic Table view showing title, author, year, venue, DOI, tags, and reading status (Unread / Reading / Read), with batch metadata extraction and DOI/arXiv lookup
+• BibTeX Library Export/Import & Global Quick Cite (Cmd+Shift+K): export your library to references.bib, import .bib files to auto-link local PDFs, and search papers from anywhere to copy LaTeX / Pandoc / BibTeX / APA / GB/T 7714 citations
+• Citation Penetration & Pin-to-Split: previewing an in-text reference like [12] automatically matches papers in your local library to open or view side-by-side; pin any Figure, Table, or Equation preview directly to a split pane
+• Touch Pinch/Double-Tap Zoom & Native Printing: added pinch-to-zoom and double-tap zoom on mobile, plus native vector printing across macOS and iOS`,
 };
 
 const ja = {
@@ -86,10 +86,10 @@ const ja = {
   promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
-• 単ページ表示のページ送り＆ページ番号同期を修正:スワイプでのページ送りに対応し、ツールバーの前後ボタンとページ番号の同期不具合を修正、モバイルのページ番号入力を数値キーボードに最適化
-• ネイティブベクター PDF 印刷:macOS で PDFKit によるネイティブ印刷に対応(自動スケーリング・自動回転でズレを解消)、iOS でもネイティブ AirPrint に対応
-• macOS ネイティブメニューバー:ファイル(開く・印刷・タブを閉じる)、編集(検索)、表示(ズーム・フルスクリーン)、設定メニューを追加
-• 設定パネルでのレイアウト切替(連続スクロール・単ページ・見開き)が開いているタブへ即時反映されない問題を修正`,
+• 軽量な学術文献管理:ライブラリにテーブル表示を追加し、タイトル・著者・年・掲載誌・DOI・読書ステータス(未読/読書中/精読済)を一覧管理。一括メタデータ抽出と DOI/arXiv 補完に対応
+• BibTeX 一括エクスポート/インポート＆クイック引用(Cmd+Shift+K):ライブラリ全体を references.bib に書き出し、.bib インポートでローカル PDF と自動紐付け。どこからでも引用形式をコピー可能
+• 文中引用リンク＆図表の分割画面固定:本文中の [12] 参照プレビューからローカル所蔵論文を自動検出し、ワンタップで開く・並べて比較が可能。図表や数式を分割画面に固定して参照できます
+• ピンチズーム＆ネイティブ印刷:モバイルでピンチズームとダブルタップ拡大に対応し、全プラットフォームでネイティブベクター印刷が利用可能になりました`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja };
@@ -143,6 +143,6 @@ export const screenshots = {
 
 // Per-platform release plan: store version string must match the attached build's train.
 export const platforms = {
-  IOS:    { versionString: '1.1.2', buildVersion: '1.1.2' },
-  MAC_OS: { versionString: '1.10.1', buildVersion: '1.10.1' },
+  IOS:    { versionString: '1.2.0', buildVersion: '1.2.0' },
+  MAC_OS: { versionString: '1.11.0', buildVersion: '1.11.0' },
 };

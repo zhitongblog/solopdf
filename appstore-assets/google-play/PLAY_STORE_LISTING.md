@@ -1,28 +1,28 @@
-# SoloPDF v1.1.0 — Google Play Console 提审清单与商店文案
+# SoloPDF v1.2.0 — Google Play Console 提审清单与商店文案
 
 ## 1. 上传软件包（App Bundle）
 - **Application ID**: `app.solopdf`
-- **AAB 路径**: `dist-android/SoloPDF_1.1.0.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
-- **通用 APK 路径**: `dist-android/SoloPDF_1.1.0_universal.apk`
+- **AAB 路径**: `dist-android/SoloPDF_1.2.0.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
+- **通用 APK 路径**: `dist-android/SoloPDF_1.2.0_universal.apk`
 
-## 2. 版本更新说明（What's New in v1.1.0，≤500 字符）
+## 2. 版本更新说明（What's New in v1.2.0，≤500 字符）
 
 ### 简体中文 (`zh-CN`)
 ```text
-SoloPDF v1.1.0 更新：
-• 扫描件精修闭环：新增扫描自动纠偏去黑边（Auto-Deskew）与 Sauvola 自适应黑白二值化，一键消除手机拍照阴影
-• 视觉级闪烁对比：新增红/青像素叠印差分、变动热点框选与 A↔B 闪烁对比，扫描合同与图纸微调一目了然
-• 学术公式与综述：支持框选区域识别数学公式转 LaTeX，支持跨文档聚合 #标签 批注导出 Markdown 文献综述
-• 批量自动化流水线：扩展至 17 步内存流水线（5 大场景预设），支持多文件批量处理与智能重命名
+SoloPDF v1.2.0 更新：
+• 轻量学术文献管理：书架新增「学术列表」视图，支持未读/在读/已精读状态、批量提取元数据与 DOI/arXiv 联网补全
+• 整库 BibTeX 导出/导入与快搜引用：一键导出 references.bib 或导入 .bib 关联本地 PDF，支持一键复制多种引用格式
+• 文内引文穿透与双指缩放：点击文中 [12] 自动匹配本地书架论文；新增双指捏合缩放与双击缩放
+• Android 原生矢量打印：接入系统 PrintManager 原生打印，工具栏打印按钮现已全面可用
 ```
 
 ### English (`en-US`)
 ```text
-What's New in SoloPDF v1.1.0:
-• Scan Mastery: Auto-Deskew & border cleanup + Sauvola adaptive B&W binarization to remove camera shadows in one tap
-• Visual Blink Diff: Red/Cyan pixel overlay, change hotspots & A/B Blink Compare for scanned contracts and drawings
-• Math Snip & Literature Digest: Snip formulas to LaTeX ($...$) and aggregate #tag notes across PDFs into a Markdown review
-• 17-Step Batch Pipeline: Multi-file batch queue, 5 presets, smart auto-rename & embedded attachment manager
+What's New in SoloPDF v1.2.0:
+• Academic Library Table: toggle Cover Grid / Table view with reading status, batch metadata scan & DOI/arXiv lookup
+• BibTeX & Quick Cite: export references.bib, import .bib to auto-link local PDFs, and copy citations in one tap
+• Citation Penetration & Zoom: jump from [12] previews to local library papers; added pinch-to-zoom & double-tap zoom
+• Native Android Printing: native PrintManager vector PDF printing directly from the toolbar
 ```
 
 ## 3. 图形素材（位于 `appstore-assets/google-play/`）
