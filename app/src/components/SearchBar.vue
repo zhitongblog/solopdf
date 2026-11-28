@@ -6,16 +6,18 @@
  *   chapter; a hit jumps BookView to the chapter and marks the match there.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { store, controllers, labelOf, epubBooks, bookApis } from '../store'
+import { store, controllers, annotManagers, labelOf, epubBooks, bookApis } from '../store'
 import { SearchSession } from '../viewer/search'
 import { t } from '../i18n'
 import { jump as navJump } from '../nav'
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; toast: [msg: string] }>()
 const input = ref<HTMLInputElement>()
 const query = ref('')
+const useRegex = ref(false)
+const highlighting = ref(false)
 /** page = PDF page, or 1-based chapter for books; nth = match index inside it */
-const hits = ref<{ page: number; preview: string; nth?: number }[]>([])
+const hits = ref<{ page: number; preview: string; nth?: number; at?: number; len?: number }[]>([])
 const status = ref('')
 const currentIdx = ref(-1)
 let session: SearchSession | null = null
@@ -42,20 +44,39 @@ async function runBook(q: string): Promise<void> {
   const b = book.value
   if (!b) return
   const run = ++bookRun
+  let re: RegExp | null = null
+  if (useRegex.value) {
+    try { re = new RegExp(q, 'gi') }
+    catch (err) { status.value = t('se.regexErr', { msg: (err as Error).message }); return }
+  }
   const needle = q.toLocaleLowerCase()
   const total = b.chapters.length
   const found: { page: number; preview: string; nth: number }[] = []
   for (let c = 1; c <= total && found.length < MAX_HITS; c++) {
     const text = chapterText(c)
-    const hay = text.toLocaleLowerCase()
-    let at = hay.indexOf(needle)
-    let nth = 0
-    while (at >= 0 && found.length < MAX_HITS) {
-      const pre = text.slice(Math.max(0, at - 24), at).replace(/\s+/g, ' ')
-      const post = text.slice(at + q.length, at + q.length + 40).replace(/\s+/g, ' ')
-      found.push({ page: c, nth, preview: `${pre}${text.slice(at, at + q.length)}${post}` })
-      nth++
-      at = hay.indexOf(needle, at + Math.max(1, needle.length))
+    if (re) {
+      re.lastIndex = 0
+      let nth = 0
+      let m: RegExpExecArray | null
+      while ((m = re.exec(text)) !== null && found.length < MAX_HITS) {
+        if (m[0].length === 0) { re.lastIndex++; continue }
+        const at = m.index
+        const pre = text.slice(Math.max(0, at - 24), at).replace(/\s+/g, ' ')
+        const post = text.slice(at + m[0].length, at + m[0].length + 40).replace(/\s+/g, ' ')
+        found.push({ page: c, nth, preview: `${pre}「${m[0]}」${post}` })
+        nth++
+      }
+    } else {
+      const hay = text.toLocaleLowerCase()
+      let at = hay.indexOf(needle)
+      let nth = 0
+      while (at >= 0 && found.length < MAX_HITS) {
+        const pre = text.slice(Math.max(0, at - 24), at).replace(/\s+/g, ' ')
+        const post = text.slice(at + q.length, at + q.length + 40).replace(/\s+/g, ' ')
+        found.push({ page: c, nth, preview: `${pre}${text.slice(at, at + q.length)}${post}` })
+        nth++
+        at = hay.indexOf(needle, at + Math.max(1, needle.length))
+      }
     }
     if (c % 10 === 0) {
       hits.value = [...found]
@@ -84,14 +105,40 @@ function run(): void {
   }
   const c = ctrl.value
   if (!c) return
-  session = new SearchSession(c, query.value)
+  session = new SearchSession(c, query.value, { regex: useRegex.value })
   status.value = t('se.searching')
   void session.run((h, done, total) => {
-    hits.value = [...h]
+    if (session?.error) {
+      status.value = t('se.regexErr', { msg: session.error })
+      return
+    }
+    hits.value = h.map((x) => ({ page: x.page, preview: x.preview, at: x.at, len: x.len }))
     status.value = done < total
       ? t('se.progress', { done, total, n: h.length })
       : t('se.results', { n: h.length }) + (h.length >= MAX_HITS ? t('se.capped') : '')
   })
+}
+
+async function highlightAll(): Promise<void> {
+  const c = ctrl.value
+  const tab = store.activeTab
+  const mgr = tab ? annotManagers.get(tab.id) : undefined
+  if (!c || !mgr || !hits.value.length || highlighting.value) return
+  highlighting.value = true
+  try {
+    const batch: Array<{ page: number; quads: { x1: number; y1: number; x2: number; y2: number }[]; pre: string; post: string; text: string }> = []
+    for (const h of hits.value) {
+      if (h.at === undefined || !h.len) continue
+      const span = await c.quadsForTextSpan(h.page, h.at, h.at + h.len)
+      if (span) batch.push({ page: h.page, ...span })
+    }
+    const added = await mgr.addBatchHighlights(batch, store.settings.defaultColor)
+    if (added > 0) emit('toast', t('se.highlightedAll', { n: added }))
+  } catch (err) {
+    emit('toast', t('app.annotSaveFail', { msg: (err as Error).message }))
+  } finally {
+    highlighting.value = false
+  }
 }
 
 function jump(i: number): void {
@@ -143,11 +190,26 @@ onBeforeUnmount(() => {
         @keydown.enter.shift="next(-1)"
         @keydown.esc="emit('close')"
       />
+      <button
+        class="se-toggle"
+        :class="{ on: useRegex }"
+        :title="t('se.regex')"
+        @click="useRegex = !useRegex; if (query.trim()) run()"
+      >.*</button>
       <button :title="t('se.prev')" @click="next(-1)">↑</button>
       <button :title="t('se.next')" @click="next(1)">↓</button>
       <button :title="t('se.close')" @click="emit('close')">×</button>
     </div>
-    <div class="search-status" v-if="status">{{ status }}</div>
+    <div class="search-status search-status-row" v-if="status">
+      <span>{{ status }}</span>
+      <button
+        v-if="ctrl && hits.length"
+        class="se-hl-all"
+        :disabled="highlighting"
+        :title="t('se.highlightAll')"
+        @click="highlightAll"
+      >▮ {{ t('se.highlightAll') }}</button>
+    </div>
     <div class="results" v-if="hits.length">
       <div
         v-for="(h, i) in hits"

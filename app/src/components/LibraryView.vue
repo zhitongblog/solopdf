@@ -11,20 +11,20 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import {
-  citeKey, doiUrl, exportBibtexLibrary, fetchDoiMetadata, formatAuthorsShort, formatCitation,
-  parseAuthorName, splitAuthors, toBibtex, type CitationMeta,
+  buildComparisonMatrix, citeKey, doiUrl, exportBibtexLibrary, fetchDoiMetadata, formatAuthorsShort, formatCitation,
+  parse, parseAuthorName, splitAuthors, toBibtex, type CitationMeta,
 } from '@solopdf/core'
 import { store } from '../store'
 import { isMobile, isTauri, platform } from '../platform'
 import { pickDirectory } from '../platform/docops'
 import { copyText } from '../clipboard'
 import {
-  addFolder, allTags, citeKeyOf, citeOf, coverUrl, cycleReadStatus,
+  addFolder, addToCollection, allCollections, allTags, citeKeyOf, citeOf, coverUrl, cycleReadStatus,
   extractMissingMetadata, importBibtexToLibrary, progressOf, refreshMissing,
   removeFolder, removeFromLibrary, rescanAll, setLibraryCite, setTags,
   statusOf, toggleFavorite, type LibraryItem,
 } from '../library'
-import { t } from '../i18n'
+import { currentLocale, t } from '../i18n'
 import { isSupporter, initSupporterState } from '../supporter'
 import SupportDialog from './SupportDialog.vue'
 
@@ -33,12 +33,17 @@ const emit = defineEmits<{
   pick: []
   ocrImage: []
   search: []
+  askMulti: [paths: string[]]
   toast: [msg: string]
 }>()
 
 const query = ref('')
 const filter = ref<'all' | 'favorites' | 'reading' | 'unread' | 'done'>('all')
 const tagFilter = ref('')
+const collectionFilter = ref('')
+const selectedPaths = ref<string[]>([])
+const newColOpen = ref(false)
+const newColName = ref('')
 const sort = ref<'recent' | 'name' | 'year' | 'author' | 'progress'>('recent')
 const viewMode = computed<'grid' | 'table'>({
   get: () => store.settings.libraryView ?? 'grid',
@@ -124,6 +129,7 @@ const items = computed<LibraryItem[]>(() => {
       if (!hay.includes(q)) return false
     }
     if (tagFilter.value && !(it.tags ?? []).includes(tagFilter.value)) return false
+    if (collectionFilter.value && !(it.collections ?? []).includes(collectionFilter.value)) return false
     if (filter.value === 'favorites' && !it.favorite) return false
     const st = statusOf(it)
     if (filter.value === 'reading' && st !== 'reading') return false
@@ -237,6 +243,81 @@ function applyBibImport(): void {
   emit('toast', t('lb.bibImported', res))
 }
 
+// ── collections & multi-select batch actions ──
+function isSelected(path: string): boolean {
+  return selectedPaths.value.includes(path)
+}
+
+function toggleSelect(path: string): void {
+  if (isSelected(path)) selectedPaths.value = selectedPaths.value.filter((p) => p !== path)
+  else selectedPaths.value = [...selectedPaths.value, path]
+}
+
+const allVisibleSelected = computed(() =>
+  items.value.length > 0 && items.value.every((it) => selectedPaths.value.includes(it.path)),
+)
+
+function toggleSelectAll(): void {
+  if (allVisibleSelected.value) selectedPaths.value = []
+  else selectedPaths.value = items.value.filter((it) => !it.missing).map((it) => it.path)
+}
+
+function commitAddToCollection(): void {
+  const name = newColName.value.trim()
+  if (!name || !selectedPaths.value.length) return
+  const n = addToCollection(selectedPaths.value, name)
+  newColName.value = ''
+  newColOpen.value = false
+  emit('toast', t('lb.colAdded', { n, name }))
+}
+
+async function exportComparisonMatrix(): Promise<void> {
+  const targets = selectedPaths.value
+    .map((p) => store.library[p])
+    .filter((x): x is LibraryItem => !!x && !x.missing)
+  if (targets.length < 2) {
+    emit('toast', t('lb.matrixNeedTwo'))
+    return
+  }
+  const inputs = []
+  for (const it of targets) {
+    let annotations = undefined
+    try {
+      const sc = await platform().readSidecar(it.path)
+      if (sc.text?.trim()) annotations = parse(sc.text).annotations
+    } catch { /* no sidecar */ }
+    inputs.push({
+      citeKey: citeKeyOf(it),
+      title: displayTitle(it),
+      authors: displayAuthors(it) || undefined,
+      year: it.cite?.year,
+      venue: displayVenue(it) || undefined,
+      doi: it.cite?.doi,
+      path: it.path,
+      annotations,
+    })
+  }
+  const locale = currentLocale.value.startsWith('zh') ? 'zh' : 'en'
+  const md = buildComparisonMatrix(inputs, { locale })
+  try {
+    const saved = await platform().saveText('comparison-matrix.md', md)
+    if (saved) {
+      emit('toast', t('lb.matrixExported', { n: targets.length }))
+      return
+    }
+  } catch { /* fallback */ }
+  if (await copyText(md)) emit('toast', t('lb.matrixCopied', { n: targets.length }))
+}
+
+function askSelectedPapers(): void {
+  const pdfs = selectedPaths.value.filter((p) => store.library[p]?.kind === 'pdf' && !store.library[p]?.missing)
+  if (!pdfs.length) {
+    emit('toast', t('lb.askNeedPdf'))
+    return
+  }
+  emit('askMulti', pdfs)
+}
+
 // ── inline metadata editor ──
 function openMetaEditor(it: LibraryItem): void {
   const m = citeOf(it)
@@ -348,6 +429,14 @@ const KIND_GLYPH: Record<string, string> = {
           @click="filter = f"
         >{{ t('lb.f.' + f) }}</button>
       </div>
+      <div class="af-chips" v-if="allCollections().length">
+        <button class="af-chip" :class="{ on: !collectionFilter }" @click="collectionFilter = ''">📁 {{ t('sb.all') }}</button>
+        <button
+          v-for="c in allCollections()" :key="c"
+          class="af-chip" :class="{ on: collectionFilter === c }"
+          @click="collectionFilter = collectionFilter === c ? '' : c"
+        >📁 {{ c }}</button>
+      </div>
       <div class="af-chips" v-if="allTags().length">
         <button class="af-chip" :class="{ on: !tagFilter }" @click="tagFilter = ''">{{ t('sb.all') }}</button>
         <button
@@ -376,9 +465,28 @@ const KIND_GLYPH: Record<string, string> = {
 
     <!-- Academic table view -->
     <div v-else-if="viewMode === 'table'" class="lb-table-wrap">
+      <div v-if="selectedPaths.length" class="lb-batch-bar">
+        <span>{{ t('lb.selectedCount', { n: selectedPaths.length }) }}</span>
+        <button @click="newColOpen = !newColOpen">📁 {{ t('lb.addToCol') }}</button>
+        <button :disabled="selectedPaths.length < 2" @click="exportComparisonMatrix">📊 {{ t('lb.exportMatrix') }}</button>
+        <button @click="askSelectedPapers">✨ {{ t('lb.askSelected') }}</button>
+        <button @click="selectedPaths = []">{{ t('at.cancel') }}</button>
+        <div v-if="newColOpen" class="lb-col-inline">
+          <input
+            v-model="newColName"
+            :placeholder="t('lb.colPlaceholder')"
+            @keydown.enter="commitAddToCollection"
+            @keydown.esc="newColOpen = false"
+          />
+          <button class="primary" @click="commitAddToCollection">{{ t('sb.save') }}</button>
+        </div>
+      </div>
       <table class="lb-table">
         <thead>
           <tr>
+            <th class="col-sel">
+              <input type="checkbox" :checked="allVisibleSelected" @change="toggleSelectAll" />
+            </th>
             <th class="col-fav"></th>
             <th class="col-status">{{ t('lb.col.status') }}</th>
             <th class="col-title">{{ t('lb.col.title') }}</th>
@@ -394,6 +502,14 @@ const KIND_GLYPH: Record<string, string> = {
             :class="{ missing: it.missing }"
             @click="!it.missing && emit('open', it.path)"
           >
+            <td class="col-sel" @click.stop>
+              <input
+                type="checkbox"
+                :disabled="it.missing"
+                :checked="isSelected(it.path)"
+                @change="toggleSelect(it.path)"
+              />
+            </td>
             <td class="col-fav" @click.stop>
               <button class="lb-tbl-fav" :class="{ on: it.favorite }" :title="t('lb.favorite')" @click="toggleFavorite(it.path)">
                 {{ it.favorite ? '★' : '☆' }}

@@ -11,7 +11,7 @@
 
 🌐 **[English](README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)**
 
-[**下载最新版 (GitHub Releases)**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**v1.1 更新日志**](CHANGELOG.md) · [**官方网站**](https://solopdf.doaipm.com) · [**姊妹应用：SoloMD**](https://solomd.app)
+[**下载最新版 (GitHub Releases)**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**v1.3 更新日志**](CHANGELOG.md) · [**官方网站**](https://solopdf.doaipm.com) · [**姊妹应用：SoloMD**](https://solomd.app)
 
 ⭐ **如果 SoloPDF 对你有帮助，欢迎点亮右上角 [Star](https://github.com/zhitongblog/solopdf)** —— 100% 免费开源、零广告、零遥测，你的 Star 是让更多人发现它的最好方式。
 
@@ -37,7 +37,7 @@
 **SoloPDF** 基于 **Tauri 2 + Vue 3 + Rust** 原生构建（macOS 双架构通用包仅 ~24 MB，覆盖 **macOS · Windows x64/ARM64 · Linux x64/ARM64 · iOS/iPadOS · Android**）：
 - **高亮即 `.annotations.md`**：伴生文件就是普通 Markdown，[SoloMD](https://solomd.app)、Obsidian、VS Code 都能直接打开编辑、RAG 能搜索、Git 能做版本管理。
 - **20+ 项全离线文档工具（纯 Rust 原生，无需 Docker/Java）**：严格遵循 **Copy-out 铁律**，所有处理一律输出新文件，原 PDF 永不修改。
-- **内置 CLI + 56 个工具的 MCP Server**：一行命令接入 Claude Code / Cursor / Claude Desktop，合同与论文全程不出本机。
+- **内置 CLI + 59 个工具的 MCP Server**：一行命令接入 Claude Code / Cursor / Claude Desktop，合同与论文全程不出本机。
 
 | 核心维度 | SoloPDF | Adobe / 福昕 / WPS | PDF Expert | Stirling-PDF | Zotero |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -48,7 +48,7 @@
 | **像素红青叠印 & 闪烁对比** | **内置 (Anaglyph + Blink)** | 仅付费版 | 无 | 基础对比 | 无 |
 | **框选公式转 LaTeX / 提表** | **内置纯离线识别** | 无 | 无 | 无 | 需第三方插件 |
 | **指令级真脱敏 (Redact)** | **底层剔除文字流** | 仅付费专业版 | 付费版 | 支持 | 无 |
-| **AI 驱动 (CLI + MCP)** | **CLI + 56 个 MCP 工具** | 无 | 无 | REST API | 需装社区插件 |
+| **AI 驱动 (CLI + MCP)** | **CLI + 59 个 MCP 工具** | 无 | 无 | REST API | 需装社区插件 |
 
 ---
 
@@ -67,7 +67,10 @@ scoop install solopdf
 
 ---
 
-## 核心功能（v1.1）
+## 核心功能（v1.3）
+
+- **轻量学术文献库 & 跨论文工作台（v1.2–v1.3）**：书架支持「封面网格 / 学术列表」切换、阅读状态（未读/在读/已精读）、合集分组（Collections）、批量提取元数据与 DOI/arXiv 补全、整库 `.bib` 导出/导入、全局快搜引用（`⌘⇧K`）、文内引文 `[12]` 本地穿透与图表钉到分屏；勾选多篇论文即可发起 **跨论文局部 BM25 RAG 问答（点击 `[CiteKey, p.N]` 直跳原文）** 或一键导出 **离线 Markdown 论文对比矩阵**
+- **高效阅读与非交互填表（v1.3）**：全局命令面板（`⌘K`）一键直达标签/目录/书签/论文/工具；文档搜索支持 **正则表达式（`.*`）与一键全部高亮（一步 `⌘Z` 撤销）**；右键菜单支持 **Google / Google Scholar / 百度搜索** 与 **复制为带 `solopdf://` 深链的 Markdown 引用**；绘图栏内置 **白框遮盖（Whiteout）与快捷勾选符（✓ / ✗）**，全平台支持原生矢量 PDF 打印
 
 - **高亮 → `.annotations.md`**：批注含页码深链（`solopdf://`），点击跳回原文精确位置；三重锚定（文字指纹 > 页码+坐标），PDF 更新后高亮自动重定位，失效则灰显降级、正文永不丢
 - **在 SoloMD / Obsidian 里改批注**：伴生文件是普通 Markdown，外部编辑保存后窗口焦点回来即生效
@@ -149,7 +152,7 @@ node cli/src/index.mjs doc protect a.pdf out.pdf --password pw
 
 ---
 
-## MCP Server（共 `56` 个工具：`25` 只读 + `31` 写门控）
+## MCP Server（共 `59` 个工具：`28` 只读 + `31` 写门控）
 
 ```bash
 # 默认只读模式：

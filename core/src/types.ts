@@ -67,8 +67,10 @@ export interface ImportSource {
  * resolves, lists, jumps to and exports (as a box) the mark.
  */
 export interface DrawData {
-  /** stroke width in PDF points (ink: base width before pressure) */
+  /** stroke width in PDF points (ink: base width before pressure; 0 for fill-only whiteout) */
   width: number
+  /** optional solid fill colour (e.g. '#ffffff' for whiteout cover boxes) */
+  fill?: string
   /** ink: strokes, each a flat [x0, y0, x1, y1, …] list of smoothed-curve
    *  control points (the curve is a Catmull-Rom spline through them) */
   strokes?: number[][]

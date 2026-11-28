@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v1.3.0 — 跨论文局部 RAG 问答、多论文对比矩阵、Fill & Sign 填表、全局命令面板与正则批量高亮
+
+### 学术工作台升级（合集 · 跨论文 RAG · 对比矩阵）
+- **书架合集（Collections）与多选批量操作**：书架新增 `📁` 合集筛选与学术列表多选勾选，支持批量将论文加入自定义合集
+- **跨论文局部 BM25 RAG 问答（`retrieveMultiDoc` / `askMultiDocuments`）**：在学术书架勾选多篇 PDF 一键发起跨论文问答，基于统一本地 BM25 索引（含单篇上限控制保证多篇覆盖）流式生成带 `[CiteKey, p.N]` 可点击引用的综合回答，点击引用芯片直接打开对应论文并精准跳页
+- **离线多论文对比矩阵导出（`buildComparisonMatrix`）**：勾选 2 篇以上论文一键生成「论文 / 年份与期刊 / 研究问题 / 核心方法 / 实验结论 / 局限与启发」Markdown 对比表格（自动聚合元数据与 `.annotations.md` 精读笔记，附 `solopdf://` 原文深链，全程离线）
+
+### 非交互表格填表（Fill & Sign）
+- **白框遮盖（Whiteout）**：绘图工具栏新增 `▯` 白框遮盖（无边框纯白不透明填充矩形），轻松遮盖扫描件或扁平表单中的错字与旧内容，兼容 `.annotations.md` 持久化与 Copy-out 扁平化导出
+- **快捷勾选符（`✓` / `✗`）**：新增单击即放的 `✓` 与 `✗` 填表符号，解决非 AcroForm 扫描表单无法直接勾选的痛点
+
+### 阅读效率、检索与右键菜单
+- **全局命令面板（`⌘K` / `Ctrl+K`）**：统一模糊检索「打开的标签页 / 常用操作与文档工具 / 当前文档目录与书签 / 书架论文」（保留 `⌘⇧K` 快搜引用）
+- **正则搜索与一键全部高亮**：文档内搜索新增 `.*` 正则表达式开关（PDF 与电子书均支持），并在 PDF 视图新增「全部高亮」按钮——整批命中原子写入 `.annotations.md`，一步 `⌘Z` 即可全部撤销
+- **桌面端选中文本右键菜单（Issue #1）**：支持一键复制、**复制为 Markdown 引用（含 `solopdf://` 页码深链）**、高亮、查词、翻译、AI 解释，以及 **使用 Google / Google Scholar / 百度搜索**
+
+### CLI & MCP 同步
+- 新增 CLI 子命令：`solopdf retrieve-multi <dir-or-pdfs...> --query "..."` 与 `solopdf compare-matrix <dir-or-pdfs...> [--out matrix.md]`
+- 新增 MCP 只读工具：`solopdf_retrieve_multi`、`solopdf_compare_matrix`（MCP 工具总数扩展至 `59` 个）
+
 ## v1.2.0 — 轻量学术文献管理闭环、引文穿透、图表钉住分屏与全平台原生打印
 
 ### 轻量学术文献管理（Paperlib / JabRef / Sioyek 级本地体验）

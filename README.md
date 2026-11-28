@@ -11,7 +11,7 @@
 
 🌐 **[English](README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)**
 
-[**Download Latest Release**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**What's New in v1.1**](CHANGELOG.md) · [**Website**](https://solopdf.doaipm.com) · [**Companion App: SoloMD**](https://solomd.app)
+[**Download Latest Release**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**What's New in v1.3**](CHANGELOG.md) · [**Website**](https://solopdf.doaipm.com) · [**Companion App: SoloMD**](https://solomd.app)
 
 ⭐ **If SoloPDF earns a place on your machine, [star it on GitHub](https://github.com/zhitongblog/solopdf)** — it is 100% free, ad-free, MIT-licensed, and stars are how other readers, researchers, and developers find it.
 
@@ -39,7 +39,7 @@ Desktop PDF readers today force an ugly trade-off: bloatware that nags you with 
 1. **Highlights = Plain Markdown (`.annotations.md`).** Every highlight, underline, sticky note, freehand sketch, and region screenshot is saved right next to your PDF as a human-readable Markdown file with `solopdf://` deep links. Open and edit it in [SoloMD](https://solomd.app), Obsidian, VS Code, or Git — triple-layer anchoring (`text fingerprint > page + coordinates`) keeps highlights attached even if the PDF is re-exported, and your notes never get overwritten.
 2. **20+ Offline PDF Tools in Pure Rust (Strict Copy-Out).** Auto-deskew, Sauvola adaptive binarization, 2-up scan split, 17-step batch pipelines, true content-stream redaction, N-up & saddle-stitch booklet imposition, X.509/PKCS#7 signature verification, lossless image extraction, and smart outline generation — zero Docker, zero Java, zero network uploads, and **your original PDF is never modified in place**.
 3. **Academic & Legal Superpowers.** Drag a box to snip math formulas into **LaTeX** (`$...$` / `$$...$$`) or tables into **Markdown / CSV**; aggregate `#tags` across dozens of papers into a **Cross-PDF Topic Digest**; export **Anki / Obsidian flashcards**; or run **Visual Pixel Overlay & A↔B Blink Compare** to catch subtle contract or CAD revisions in seconds.
-4. **AI-Native CLI + 56-Tool MCP Server.** Drive every reading, retrieval (offline BM25 with `[p.N]` citations), OCR, comparison, and document operation from your terminal or directly inside **Claude Code, Claude Desktop, Cursor, and Windsurf**.
+4. **AI-Native CLI + 59-Tool MCP Server.** Drive every reading, retrieval (offline single-doc & cross-paper BM25 with `[CiteKey, p.N]` citations), OCR, comparison, and document operation from your terminal or directly inside **Claude Code, Claude Desktop, Cursor, and Windsurf**.
 
 | Capability | SoloPDF | Adobe / Foxit | PDF Expert | Stirling-PDF | Zotero |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -51,12 +51,18 @@ Desktop PDF readers today force an ugly trade-off: bloatware that nags you with 
 | **Scan Deskew + Sauvola Binarize** | **17-step Rust pipeline** | Paid Pro only | No | Docker required | No |
 | **Math → LaTeX & Table → MD Snip** | **100% Offline** | No | No | No | Plugins needed |
 | **True Content-Stream Redaction** | **Built-in (Offline)** | Paid Pro only | Paid | Yes | No |
-| **CLI + MCP Server for AI Agents** | **CLI + 56 MCP Tools** | No | No | REST API | 3rd-party MCP |
+| **CLI + MCP Server for AI Agents** | **CLI + 59 MCP Tools** | No | No | REST API | 3rd-party MCP |
 | **Platforms** | **Mac · Win · Linux · iOS · Android** | Mac · Win · Mobile | Mac · iOS | Web (Docker) | Mac · Win · Linux · iOS · Android |
 
 ---
 
-## What's New in v1.1
+## What's New in v1.3
+
+- **Academic Workbench & Cross-Paper RAG** — Organize papers into **Collections**, multi-select rows in the Academic Library Table to run **Cross-Paper Local BM25 RAG Q&A** (clickable `[CiteKey, p.N]` chips jump straight to the cited paper & page), or export an **Offline Markdown Literature Comparison Matrix** synthesizing metadata and `.annotations.md` reading notes. Builds on v1.2's BibTeX import/export, Quick Cite (`⌘⇧K`), in-text `[12]` citation penetration, and native vector PDF printing across all platforms.
+- **Fill & Sign for Flat Forms** — New **Whiteout** opaque cover box and one-click **Checkmark (`✓`) / Cross (`✗`)** form marks right in the drawing toolbar, ready for Copy-out flattening.
+- **Power-User Efficiency** — Global **Command Palette (`⌘K` / `Ctrl+K`)** for tabs, outline, bookmarks, library papers, and tools; **Regex (`.*`) + Highlight All** in search (atomic single-`⌘Z` undo); and a desktop **selection context menu** with **Copy as Markdown Quote (`solopdf://`)**, **Google**, **Google Scholar**, and **Baidu** search.
+
+## Highlights from v1.1
 
 - **Scan Mastery Closed Loop** — **Auto-Deskew & border cleanup** (projection profile variance maximization + bilinear rotation), **Sauvola local adaptive binarization** ($O(1)$ integral-image windowing that eliminates phone-camera shadows), **2-up scan center-gutter split** (supports skipping single-page covers and RTL manga/ancient texts), **Single continuous vector page stitch**, **blank scan ink-ratio detection & removal**, and **vector PDF letterhead overlay**.
 - **Visual Page Comparison (Overlay & Blink Diff)** — Alongside word/character-level text diff, inspect scanned contracts, stamps, and CAD drawings with **Red/Cyan pixel anaglyph overlay**, **16×16 connected-component change hotspots (`Δ X.XX%`)**, and **650 ms A ↔ B Blink Compare**.

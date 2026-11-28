@@ -177,6 +177,38 @@ export class AnnotationManager {
   }
 
   /**
+   * Batch-add highlights (e.g. "Highlight All" from SearchBar) in ONE atomic
+   * write so the entire batch can be undone with a single ⌘Z.
+   */
+  async addBatchHighlights(
+    items: Array<{ page: number; quads: Quad[]; pre: string; post: string; text: string }>,
+    color: string,
+    note = '',
+  ): Promise<number> {
+    if (!items.length) return 0
+    const now = new Date().toISOString()
+    let nextText = this.text
+    for (const it of items) {
+      const fp = makeFingerprint(it.pre, it.text, it.post)
+      let a: Annotation = {
+        id: genId(),
+        anchor: { page: it.page, quads: it.quads, pre: fp.pre, post: fp.post, text: fp.text },
+        excerpt: it.text.length > 500 ? it.text.slice(0, 500) + '…' : it.text,
+        note,
+        color,
+        kind: 'highlight',
+        createdAt: now,
+      }
+      if (this.stripExcerpts) a = stripPrivate(a)
+      nextText = upsertAnnotation(nextText, a, this.pdfPath, this.meta, labels())
+    }
+    await this.write(nextText)
+    this.annotations = parse(this.text).annotations
+    this.onChange(this.annotations)
+    return items.length
+  }
+
+  /**
    * Pin a sticky note at one point (PDF user space). There is no text to
    * fingerprint, so the anchor is page+point — same two-factor fallback the
    * privacy mode uses. A zero-size quad would be rejected by the resolver,

@@ -50,6 +50,7 @@ import {
   filterAnnotations, toAnkiTsv, toObsidianSr,
   suggestPdfFilename,
   extractLatexFromItems, buildTopicDigest, computeVisualDiff,
+  citeKey, formatAuthorsShort, retrieveMultiDoc, buildComparisonMatrix,
 } from '@solopdf/core'
 import { formatOf, loadFb2, fb2InfoJson, tiffInfoJson, tiffPages } from './formats.mjs'
 
@@ -1295,6 +1296,102 @@ async function cmdExtractMath(file) {
 }
 
 /**
+ * Cross-document local BM25 retrieval across multiple PDFs / a folder (no model call).
+ */
+async function cmdRetrieveMulti(rest) {
+  const { readdir } = await import('node:fs/promises')
+  const qIdx = rest.indexOf('--query')
+  const query = qIdx >= 0 ? rest[qIdx + 1] : rest[rest.length - 1]
+  if (!query || rest.length < 2) die('用法: solopdf retrieve-multi <dir-or-pdfs...> --query "问题" [--k 10] [--max-per-doc 3]')
+  const k = Number(flag('k') ?? 10)
+  const maxPerDoc = Number(flag('max-per-doc') ?? 3)
+  const pdfs = []
+  for (let i = 0; i < rest.length; i++) {
+    const t = rest[i]
+    if (t.startsWith('--')) { i++; continue }
+    if (qIdx < 0 && i === rest.length - 1) break
+    if (!existsSync(t)) die(`文件或目录不存在: ${t}`)
+    const st = statSync(t)
+    if (st.isDirectory()) {
+      for (const e of await readdir(t, { withFileTypes: true })) {
+        if (e.isFile() && /\.pdf$/i.test(e.name)) pdfs.push(path.join(t, e.name))
+      }
+    } else if (/\.pdf$/i.test(t)) pdfs.push(t)
+  }
+  const docs = []
+  for (const f of pdfs) {
+    try {
+      const doc = await open(f, undefined, { soft: true })
+      try {
+        const meta = extractCitation(await readCitationInput(doc, path.basename(f), 2))
+        const pages = []
+        const maxP = Math.min(doc.numPages, 80)
+        for (let p = 1; p <= maxP; p++) {
+          const pg = await doc.getPage(p)
+          const tc = await pg.getTextContent()
+          pages.push({ page: p, text: textFromItems(tc.items) })
+        }
+        docs.push({ docId: path.resolve(f), label: citeKey(meta), title: meta.title || path.basename(f), pages })
+      } finally { await doc.destroy() }
+    } catch { /* skip unreadable */ }
+  }
+  const hits = retrieveMultiDoc(docs, query, { k, maxPerDoc })
+  console.log(JSON.stringify({ query, docCount: docs.length, hits }, null, 2))
+}
+
+/**
+ * Generate an offline Markdown literature comparison matrix from PDFs + companion .annotations.md.
+ */
+async function cmdCompareMatrix(targets) {
+  const { readdir, writeFile } = await import('node:fs/promises')
+  if (!targets.length) die('用法: solopdf compare-matrix <dir-or-pdfs...> [--out matrix.md] [--locale zh|en]')
+  const outFile = flag('out')
+  const locale = flag('locale') === 'en' ? 'en' : 'zh'
+  const pdfs = []
+  for (const t of targets) {
+    if (t.startsWith('--')) break
+    if (!existsSync(t)) die(`文件或目录不存在: ${t}`)
+    const st = statSync(t)
+    if (st.isDirectory()) {
+      for (const e of await readdir(t, { withFileTypes: true })) {
+        if (e.isFile() && /\.pdf$/i.test(e.name)) pdfs.push(path.join(t, e.name))
+      }
+    } else if (/\.pdf$/i.test(t)) pdfs.push(t)
+  }
+  const papers = []
+  for (const f of pdfs) {
+    try {
+      const doc = await open(f, undefined, { soft: true })
+      let meta
+      try { meta = extractCitation(await readCitationInput(doc, path.basename(f), 2)) }
+      finally { await doc.destroy() }
+      const scPath = f.replace(/\.pdf$/i, '.annotations.md')
+      let annotations
+      if (existsSync(scPath)) {
+        try { annotations = parse(await readFile(scPath, 'utf8')).annotations } catch { /* ignore */ }
+      }
+      papers.push({
+        citeKey: citeKey(meta),
+        title: meta.title || path.basename(f),
+        authors: meta.authors?.length ? formatAuthorsShort(meta.authors) : undefined,
+        year: meta.year,
+        venue: meta.journal || (meta.arxiv ? `arXiv:${meta.arxiv}` : meta.publisher),
+        doi: meta.doi,
+        path: path.resolve(f),
+        annotations,
+      })
+    } catch { /* skip */ }
+  }
+  const md = buildComparisonMatrix(papers, { locale })
+  if (outFile) {
+    await writeFile(outFile, md, 'utf8')
+    console.log(JSON.stringify({ out: path.resolve(outFile), count: papers.length }))
+  } else {
+    process.stdout.write(md)
+  }
+}
+
+/**
  * Scan one or more PDF files / folders, extract citation metadata from each
  * PDF's XMP/Info + first 2 pages, and emit a single deduplicated `.bib` file.
  */
@@ -1870,6 +1967,8 @@ switch (cmd) {
   case 'export-flashcards': await cmdExportFlashcards(file ?? die('用法: solopdf export-flashcards <file.pdf> [--format anki|obsidian] [--tag tag] [--color color] [--cloze] [--out file]')); break
   case 'export-digest': await cmdExportDigest(args.slice(1)); break
   case 'export-bib': await cmdExportBib(args.slice(1)); break
+  case 'retrieve-multi': await cmdRetrieveMulti(args.slice(1)); break
+  case 'compare-matrix': await cmdCompareMatrix(args.slice(1)); break
   case 'verify-signatures': await cmdVerifySignatures(file ?? die('用法: solopdf verify-signatures <file.pdf> [--password pw]')); break
   case 'cite': await cmdCite(file ?? die('用法: solopdf cite <file.pdf> [--format bibtex|apa|gbt|all|json] [--online]')); break
   case 'auto-rename': await cmdAutoRename(file ?? die('用法: solopdf auto-rename <file.pdf> [--template "{year} - {author} - {title}"] [--out-dir dir] [--json]')); break

@@ -43,6 +43,8 @@ export interface LibraryItem {
   cite?: CitationMeta
   /** custom or derived BibTeX citekey */
   citeKey?: string
+  /** user-defined collections (e.g. "LLM Agents", "Thesis Ch.2") */
+  collections?: string[]
 }
 
 export function kindOf(path: string): LibraryItem['kind'] {
@@ -114,6 +116,35 @@ export function allTags(): string[] {
   const set = new Set<string>()
   for (const item of Object.values(store.library)) for (const t of item.tags ?? []) set.add(t)
   return [...set].sort()
+}
+
+/** every collection name in use */
+export function allCollections(): string[] {
+  const set = new Set<string>()
+  for (const item of Object.values(store.library)) for (const c of item.collections ?? []) set.add(c)
+  return [...set].sort()
+}
+
+export function addToCollection(paths: string[], name: string): number {
+  const clean = name.trim()
+  if (!clean) return 0
+  let n = 0
+  for (const p of paths) {
+    const item = store.library[p]
+    if (!item) continue
+    const cur = item.collections ?? []
+    if (!cur.includes(clean)) {
+      item.collections = [...cur, clean]
+      n++
+    }
+  }
+  return n
+}
+
+export function removeFromCollection(path: string, name: string): void {
+  const item = store.library[path]
+  if (!item?.collections) return
+  item.collections = item.collections.filter((c) => c !== name)
 }
 
 /** 0–1, from the reading position we already keep */

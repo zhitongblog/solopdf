@@ -1676,6 +1676,27 @@ export class PdfViewerController {
     return quads
   }
 
+  /** Resolve a normalized-text char span (e.g. from SearchSession) into PDF quads + anchor context. */
+  async quadsForTextSpan(
+    pageNum: number,
+    startChar: number,
+    endChar: number,
+  ): Promise<{ quads: Quad[]; pre: string; post: string; text: string } | null> {
+    if (endChar <= startChar) return null
+    const idx = await this.getPageIndex(pageNum)
+    const i0 = idx.charToItem[startChar]
+    const i1 = idx.charToItem[Math.max(startChar, endChar - 1)]
+    if (i0 === undefined || i1 === undefined) return null
+    const quads = this.quadsForCharRange(pageNum, [i0, i1])
+    if (!quads.length) return null
+    return {
+      quads,
+      pre: idx.text.slice(Math.max(0, startChar - 32), startChar),
+      post: idx.text.slice(endChar, Math.min(idx.text.length, endChar + 32)),
+      text: idx.text.slice(startChar, endChar),
+    }
+  }
+
   // ── selection capture ────────────────────────────────────────────────────
 
   private onSelChange = (): void => {

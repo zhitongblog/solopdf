@@ -39,6 +39,8 @@ import { scanAttachments, setAttachmentHost, openAttachmentData, attachView } fr
 import { initWakeLock, setKeepAwake } from './wakelock'
 import { setWindowFullscreen, watchFullscreenExit } from './fullscreen'
 import { normalizePageLabels } from '@solopdf/core'
+import CommandPalette, { type PaletteCommand } from './components/CommandPalette.vue'
+import MultiAskModal from './components/MultiAskModal.vue'
 import TabBar from './components/TabBar.vue'
 import Toolbar from './components/Toolbar.vue'
 import Sidebar from './components/Sidebar.vue'
@@ -104,6 +106,20 @@ const translateReq = ref<{ text: string; anchor: DOMRect | null; sel: SelectionI
 const statsOpen = ref(false)
 const citeOpen = ref(false)
 const quickCiteOpen = ref(false)
+const commandPaletteOpen = ref(false)
+const multiAskPaths = ref<string[] | null>(null)
+
+async function openPaperAtPage(path: string, page: number): Promise<void> {
+  await openPath(path)
+  const tab = store.tabs.find((x) => x.path === path)
+  if (!tab) return
+  store.activeTabId = tab.id
+  const ctrl = controllers.get(tab.id)
+  if (ctrl && page >= 1) {
+    ctrl.scrollToPage(page)
+    ctrl.settle()
+  }
+}
 const rulerRef = ref<InstanceType<typeof ReadingRuler>>()
 const loupeRef = ref<InstanceType<typeof MagnifierLoupe>>()
 const citeRef = ref<InstanceType<typeof CitePanel>>()
@@ -828,8 +844,8 @@ watch(() => aiState.open, () => {
   else void refitActive()
 })
 
-async function copySelection(): Promise<void> {
-  const text = selection.value?.text
+async function copySelection(textOverride?: string): Promise<void> {
+  const text = textOverride ?? selection.value?.text
   if (!text) return
   try {
     await navigator.clipboard.writeText(text)
@@ -838,6 +854,82 @@ async function copySelection(): Promise<void> {
     showToast(t('app.copyFail'))
   }
 }
+
+/** Right-click context menu on selected text (desktop): copy, annotate, and web search (Google / Baidu). */
+const selMenu = ref<{ text: string; x: number; y: number } | null>(null)
+
+function onViewerContextMenu(e: MouseEvent): void {
+  if (isMobile() || tool.value !== 'none') return
+  const text = selection.value?.text.trim() || window.getSelection()?.toString().trim() || ''
+  if (!text) return
+  e.preventDefault()
+  const x = Math.max(8, Math.min(e.clientX, window.innerWidth - 230))
+  const y = Math.max(8, Math.min(e.clientY, window.innerHeight - 280))
+  selMenu.value = { text, x, y }
+}
+
+function copySelMenu(): void {
+  const text = selMenu.value?.text
+  selMenu.value = null
+  if (text) void copySelection(text)
+}
+
+function copySelAsMdQuote(): void {
+  const text = selMenu.value?.text
+  const page = selection.value?.page ?? store.activeTab?.currentPage ?? 1
+  const tab = store.activeTab
+  selMenu.value = null
+  if (!text || !tab) return
+  const link = `solopdf://open?file=${encodeURIComponent(tab.path)}&page=${page}`
+  const quoted = text.split(/\r?\n/).map((l) => `> ${l}`).join('\n')
+  const md = `${quoted}\n>\n> — [${tab.name}, p.${page}](${link})`
+  void copySelection(md)
+}
+
+function searchSelectionWeb(engine: 'google' | 'scholar' | 'baidu'): void {
+  const text = selMenu.value?.text
+  selMenu.value = null
+  if (!text) return
+  const q = encodeURIComponent(text)
+  const url = engine === 'google'
+    ? `https://www.google.com/search?q=${q}`
+    : engine === 'scholar'
+      ? `https://scholar.google.com/scholar?q=${q}`
+      : `https://www.baidu.com/s?wd=${q}`
+  void openExternal(url)
+}
+
+const paletteCommands = computed<PaletteCommand[]>(() => {
+  const tab = store.activeTab
+  const isPdf = tab?.kind === 'pdf' && !tab.bookMode
+  const cmds: PaletteCommand[] = [
+    { id: 'act:open', group: 'action', icon: '📂', title: t('tb.open'), shortcut: '⌘O', run: () => void pickAndOpen() },
+    { id: 'act:quickcite', group: 'action', icon: '❝', title: t('qc.title'), shortcut: '⌘⇧K', run: () => { quickCiteOpen.value = true } },
+    { id: 'act:settings', group: 'action', icon: '⚙', title: t('tb.settings'), shortcut: '⌘,', run: () => { settingsOpen.value = true } },
+    { id: 'act:sidebar', group: 'action', icon: '◧', title: t('tb.sidebar'), shortcut: '⌘B', run: () => { store.settings.sidebarOpen = !store.settings.sidebarOpen } },
+    { id: 'act:libsearch', group: 'action', icon: '🔎', title: t('ls.title'), run: () => { librarySearchOpen.value = true } },
+  ]
+  if (tab) {
+    cmds.push(
+      { id: 'act:search', group: 'action', icon: '🔍', title: t('tb.search'), shortcut: '⌘F', run: () => { searchOpen.value = true } },
+      { id: 'act:ai', group: 'action', icon: '✨', title: t('ai.title'), shortcut: '⌘J', run: () => toggleAi() },
+      { id: 'act:bookmark', group: 'action', icon: '🔖', title: t('tb.bookmark'), shortcut: '⌘D', run: () => toggleBookmark() },
+      { id: 'act:print', group: 'action', icon: '🖨', title: t('tb.print'), shortcut: '⌘P', run: () => void doPrint() },
+      { id: 'act:fs', group: 'action', icon: '⤢', title: t('fs.enter'), shortcut: 'F11', run: () => void setReadingFs(!readingFs.value) },
+      { id: 'act:ruler', group: 'action', icon: '📏', title: t('vm.ruler'), shortcut: 'L', run: () => toggleRuler() },
+    )
+  }
+  if (isPdf) {
+    cmds.push(
+      { id: 'act:split', group: 'action', icon: '◫', title: t('sp.toggle'), shortcut: '⌘\\', run: () => toggleSplit() },
+      { id: 'act:present', group: 'action', icon: '▶', title: t('pr.start'), shortcut: 'F5', run: () => startPresentation() },
+      { id: 'act:ocr', group: 'action', icon: '🔤', title: t('ocr.title'), run: () => { ocrOpen.value = true } },
+      { id: 'act:doctools', group: 'action', icon: '🛠', title: t('dt.title'), run: () => { docToolsOpen.value = true } },
+      { id: 'act:compare', group: 'action', icon: '⇆', title: t('cmp.title'), run: () => { compareDialog.value = { a: tab.id } } },
+    )
+  }
+  return cmds
+})
 
 // ── bookmarks ──
 const currentBookmark = computed(() => {
@@ -952,6 +1044,7 @@ function onKey(e: KeyboardEvent): void {
     return
   }
   if (mod && e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); quickCiteOpen.value = !quickCiteOpen.value; return }
+  if (mod && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); commandPaletteOpen.value = !commandPaletteOpen.value; return }
   if (mod && e.key === 'o') { e.preventDefault(); void pickAndOpen() }
   else if (mod && e.key === 'f') { e.preventDefault(); if (tab) searchOpen.value = true }
   else if (mod && e.key === 'w') { e.preventDefault(); if (tab) onCloseTab(tab.id) }
@@ -1514,6 +1607,7 @@ watch(() => store.settings.sidebarOpen, () => {
           @open="openPath"
           @ocr-image="pickImageForOcr"
           @search="librarySearchOpen = true"
+          @ask-multi="(paths) => { multiAskPaths = paths }"
           @toast="showToast"
         />
         <!-- display:contents until two documents are side by side (pair.ts) -->
@@ -1521,6 +1615,7 @@ watch(() => store.settings.sidebarOpen, () => {
           class="pv-stage"
           :class="pairVisible && pair ? ['pv-pair', `pv-pair-${pair.dir}`] : null"
           :style="pairVisible && pair ? { '--pair-ratio': pair.ratio } : undefined"
+          @contextmenu="onViewerContextMenu"
         >
         <template v-for="tab in store.tabs" :key="tab.id">
           <div
@@ -1622,7 +1717,7 @@ watch(() => store.settings.sidebarOpen, () => {
           {{ t('app.noTextLayer') }}
           <button v-if="isTauri()" class="banner-ocr-btn" @click="ocrOpen = true">{{ t('app.ocrBanner') }}</button>
         </div>
-        <SearchBar v-if="searchOpen && store.activeTab" @close="searchOpen = false" />
+        <SearchBar v-if="searchOpen && store.activeTab" @close="searchOpen = false" @toast="showToast" />
         <button
           v-if="pillShown && activeNav?.back && navTab()"
           class="nav-pill"
@@ -1655,16 +1750,32 @@ watch(() => store.settings.sidebarOpen, () => {
     <MagnifierLoupe ref="loupeRef" :tab-id="store.activeTabId" :enabled="loupeEnabled" />
 
     <HighlightPopover
-      v-if="selection && tool === 'none' && !translateReq"
+      v-if="selection && tool === 'none' && !translateReq && !selMenu"
       :selection="selection"
       @pick="highlightSelection"
       @note="askNoteForSelection"
-      @copy="copySelection"
+      @copy="copySelection()"
       @define="defineSelection"
       @translate="translateSelection"
       :explain="store.settings.ai.enabled && aiSupported(store.activeTab?.kind)"
       @explain="explainSelection"
     />
+
+    <div v-if="selMenu" class="tab-menu-mask" @click="selMenu = null" @contextmenu.prevent="selMenu = null">
+      <div class="tab-menu" :style="{ left: `${selMenu.x}px`, top: `${selMenu.y}px` }" @click.stop @mousedown.prevent>
+        <div class="tab-menu-title">{{ selMenu.text }}</div>
+        <button @click="copySelMenu">⧉ {{ t('hl.copy') }}</button>
+        <button @click="copySelAsMdQuote">❝ {{ t('hl.copyMdQuote') }}</button>
+        <button v-if="selection" @click="selMenu = null; void highlightSelection(store.settings.defaultColor, 'highlight')">▮ {{ t('hl.kind.highlight') }}</button>
+        <button v-if="selection" @click="selMenu = null; defineSelection()">📖 {{ t('hl.define') }}</button>
+        <button v-if="selection" @click="selMenu = null; translateSelection()">{{ t('hl.translateGlyph') }} {{ t('hl.translate') }}</button>
+        <button v-if="selection && store.settings.ai.enabled && aiSupported(store.activeTab?.kind)" @click="selMenu = null; explainSelection()">AI {{ t('ai.explain') }}</button>
+        <div class="tab-menu-sep" />
+        <button @click="searchSelectionWeb('google')">🔍 {{ t('hl.searchGoogle') }}</button>
+        <button @click="searchSelectionWeb('scholar')">🎓 {{ t('hl.searchScholar') }}</button>
+        <button @click="searchSelectionWeb('baidu')">🔍 {{ t('hl.searchBaidu') }}</button>
+      </div>
+    </div>
 
     <TranslatePopup
       v-if="translateReq"
@@ -1701,6 +1812,22 @@ watch(() => store.settings.sidebarOpen, () => {
       @close="quickCiteOpen = false"
       @open="(p) => openPath(p)"
       @toast="showToast"
+    />
+    <CommandPalette
+      v-if="commandPaletteOpen"
+      :commands="paletteCommands"
+      @close="commandPaletteOpen = false"
+      @open-path="(p) => openPath(p)"
+      @switch-tab="(id) => { store.activeTabId = id }"
+      @goto-page="aiGoto"
+    />
+    <MultiAskModal
+      v-if="multiAskPaths"
+      :paths="multiAskPaths"
+      @close="multiAskPaths = null"
+      @open-at="openPaperAtPage"
+      @toast="showToast"
+      @settings="settingsOpen = true"
     />
 
     <AnnotToolLayer

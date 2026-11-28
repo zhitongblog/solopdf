@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { store, controllers, annotManagers, labelOf } from '../store'
 import { resolvePageInput } from '@solopdf/core'
 import { undoLabelText } from '../annotations/manager'
@@ -62,10 +62,93 @@ function gotoPage(e: Event): void {
 function zoom(dir: 1 | -1): void {
   ctrl.value?.setZoom((ctrl.value.scale) * (dir > 0 ? 1.15 : 1 / 1.15))
 }
+
+// ── horizontal overflow cues (left/right arrows + one-time discoverability hint) ──
+const barEl = ref<HTMLDivElement>()
+const canLeft = ref(false)
+const canRight = ref(false)
+const showScrollHint = ref(false)
+let ro: ResizeObserver | null = null
+let hintTimer: number | undefined
+
+const HINT_KEY = 'solopdf.tbScrollHinted'
+
+function updateOverflow(): void {
+  const el = barEl.value
+  if (!el) { canLeft.value = false; canRight.value = false; return }
+  const max = el.scrollWidth - el.clientWidth
+  canLeft.value = el.scrollLeft > 4
+  canRight.value = max > 4 && el.scrollLeft < max - 4
+  if (canRight.value && !showScrollHint.value && !localStorage.getItem(HINT_KEY)) {
+    showScrollHint.value = true
+    localStorage.setItem(HINT_KEY, '1')
+    clearTimeout(hintTimer)
+    hintTimer = window.setTimeout(() => { showScrollHint.value = false }, 5500)
+  }
+}
+
+function dismissHint(): void {
+  if (showScrollHint.value) {
+    showScrollHint.value = false
+    clearTimeout(hintTimer)
+  }
+}
+
+function scrollBar(dir: -1 | 1): void {
+  const el = barEl.value
+  if (!el) return
+  dismissHint()
+  el.scrollBy({ left: dir * Math.max(180, el.clientWidth * 0.55), behavior: 'smooth' })
+}
+
+function onBarWheel(e: WheelEvent): void {
+  const el = barEl.value
+  if (!el || (!canLeft.value && !canRight.value)) return
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault()
+    el.scrollLeft += e.deltaY
+    dismissHint()
+  }
+}
+
+onMounted(() => {
+  void nextTick(updateOverflow)
+  if (typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(() => updateOverflow())
+    if (barEl.value) ro.observe(barEl.value)
+  }
+  window.addEventListener('resize', updateOverflow)
+})
+
+watch(() => [tab.value?.id, store.docTick], () => {
+  void nextTick(() => {
+    if (ro && barEl.value) { ro.disconnect(); ro.observe(barEl.value) }
+    updateOverflow()
+  })
+})
+
+onBeforeUnmount(() => {
+  ro?.disconnect()
+  window.removeEventListener('resize', updateOverflow)
+  clearTimeout(hintTimer)
+})
 </script>
 
 <template>
-  <div class="toolbar" v-if="tab">
+  <div class="toolbar-wrap" v-if="tab">
+    <button
+      v-if="canLeft"
+      class="tb-scroll-btn tb-scroll-left"
+      :title="t('tb.scrollLeft')"
+      :aria-label="t('tb.scrollLeft')"
+      @click="scrollBar(-1)"
+    >‹</button>
+    <div
+      ref="barEl"
+      class="toolbar"
+      @scroll="updateOverflow(); dismissHint()"
+      @wheel="onBarWheel"
+    >
     <button class="sidebar-btn" :title="t('tb.sidebar')" @click="store.settings.sidebarOpen = !store.settings.sidebarOpen">☰</button>
     <div class="sep" />
     <button v-if="nav?.back" class="nav-back" :title="t('nav.backTip')" @click="goBack(tab.id)">↩</button>
@@ -148,5 +231,17 @@ function zoom(dir: 1 | -1): void {
     <button :title="t('tb.search')" @click="$emit('search')">🔍</button>
     <button :title="t('tb.print')" @click="$emit('print')">🖨</button>
     <button :title="t('tb.settings')" @click="$emit('settings')">⚙︎</button>
+    </div>
+    <button
+      v-if="canRight"
+      class="tb-scroll-btn tb-scroll-right"
+      :class="{ pulse: showScrollHint }"
+      :title="t('tb.scrollRight')"
+      :aria-label="t('tb.scrollRight')"
+      @click="scrollBar(1)"
+    >›</button>
+    <div v-if="showScrollHint && canRight" class="tb-scroll-hint" @click="scrollBar(1)">
+      {{ t('tb.scrollHint') }} ›
+    </div>
   </div>
 </template>

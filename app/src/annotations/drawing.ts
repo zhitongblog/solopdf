@@ -17,10 +17,10 @@ import {
 import { pdfRectToView, pdfToView } from '../viewer/geometry'
 import type { PdfViewerController } from '../viewer/controller'
 
-export type DrawTool = 'pen' | 'eraser' | 'text' | 'rect' | 'ellipse' | 'line' | 'arrow'
-export const DRAW_TOOLS: DrawTool[] = ['pen', 'eraser', 'text', 'rect', 'ellipse', 'line', 'arrow']
+export type DrawTool = 'pen' | 'eraser' | 'text' | 'whiteout' | 'check' | 'cross' | 'rect' | 'ellipse' | 'line' | 'arrow'
+export const DRAW_TOOLS: DrawTool[] = ['pen', 'eraser', 'text', 'whiteout', 'check', 'cross', 'rect', 'ellipse', 'line', 'arrow']
 export const TOOL_GLYPH: Record<DrawTool, string> = {
-  pen: '✏︎', eraser: '⌫', text: 'T', rect: '▭', ellipse: '◯', line: '╱', arrow: '↗',
+  pen: '✏︎', eraser: '⌫', text: 'T', whiteout: '▯', check: '✓', cross: '✗', rect: '▭', ellipse: '◯', line: '╱', arrow: '↗',
 }
 export function isDrawTool(t: string): t is DrawTool {
   return (DRAW_TOOLS as string[]).includes(t)
@@ -153,13 +153,21 @@ function pathD(cmds: Cmd[]): string {
  */
 export function drawnSvg(a: Annotation, toView: ToView, scale: number): string {
   const color = cssColor(a.color)
+  const fill = a.anchor.draw?.fill
+  const strokeWidthZero = (a.anchor.draw?.width ?? 1.5) <= 0
   let vis = ''
   let hit = ''
   for (const p of prims(a, toView, scale)) {
     const d = pathD(p.cmds)
     const s = p.stroke != null ? ` data-stroke="${p.stroke}"` : ''
-    vis += `<path d="${d}" stroke="${color}" stroke-width="${p.width.toFixed(2)}"${s}/>`
-    hit += `<path class="pv-draw-hit" d="${d}" stroke-width="${(p.width + 14).toFixed(1)}"${s}/>`
+    if (fill) {
+      const st = strokeWidthZero ? 'stroke="none"' : `stroke="${color}" stroke-width="${p.width.toFixed(2)}"`
+      vis += `<path d="${d}" fill="${fill}" ${st}${s}/>`
+      hit += `<path class="pv-draw-hit" d="${d}" fill="transparent" stroke-width="${(p.width + 14).toFixed(1)}"${s}/>`
+    } else {
+      vis += `<path d="${d}" stroke="${color}" stroke-width="${p.width.toFixed(2)}"${s}/>`
+      hit += `<path class="pv-draw-hit" d="${d}" stroke-width="${(p.width + 14).toFixed(1)}"${s}/>`
+    }
   }
   return vis + hit
 }
@@ -168,6 +176,8 @@ export function drawnSvg(a: Annotation, toView: ToView, scale: number): string {
 export function paintDrawn(ctx: CanvasRenderingContext2D, a: Annotation, toView: ToView, scale: number): void {
   ctx.save()
   ctx.strokeStyle = cssColor(a.color)
+  const fill = a.anchor.draw?.fill
+  const strokeWidthZero = (a.anchor.draw?.width ?? 1.5) <= 0
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   for (const p of prims(a, toView, scale)) {
@@ -179,7 +189,11 @@ export function paintDrawn(ctx: CanvasRenderingContext2D, a: Annotation, toView:
       else if (c[0] === 'C') ctx.bezierCurveTo(c[1], c[2], c[3], c[4], c[5], c[6])
       else ctx.closePath()
     }
-    ctx.stroke()
+    if (fill) {
+      ctx.fillStyle = fill
+      ctx.fill()
+    }
+    if (!strokeWidthZero) ctx.stroke()
   }
   ctx.restore()
 }

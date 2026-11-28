@@ -142,6 +142,8 @@ function onUp(e: PointerEvent): void {
     case 'pen': commitStroke(done); break
     case 'eraser': commitErase(); break
     case 'text': openEditor(done, dist); break
+    case 'check': commitQuickMark(done, '✓'); break
+    case 'cross': commitQuickMark(done, '✗'); break
     default:
       if (dist >= 6) commitShape(done)
   }
@@ -181,6 +183,10 @@ function previewDraw(gs: Gesture): { kind: Annotation['kind']; draw: DrawData; q
   }
   if (gs.pts.length < 4) return null
   const [x1, y1, x2, y2] = gs.pts
+  if (props.tool === 'whiteout') {
+    const quad = normRect({ x1, y1, x2, y2 })
+    return { kind: 'rect', draw: { width: 0, fill: '#ffffff' }, quad }
+  }
   if (props.tool === 'rect' || props.tool === 'ellipse') {
     const quad = normRect({ x1, y1, x2, y2 })
     return { kind: props.tool, draw: { width: w }, quad }
@@ -289,7 +295,7 @@ function commitShape(gs: Gesture): void {
   const d = previewDraw(gs)
   if (!c || !m || !d) return
   const anchor: AnchorData = { page: gs.page, quads: [d.quad], pre: '', post: '', draw: d.draw }
-  const color = st.color
+  const color = props.tool === 'whiteout' ? '#ffffff' : st.color
   const entry = { page: gs.page, a: draftOf(d.kind, anchor, color) }
   pending.push(entry)
   inkId = null
@@ -297,6 +303,25 @@ function commitShape(gs: Gesture): void {
     const png = await renderDrawnPng(c, entry.a)
     await m.addDrawn({ anchor, kind: d.kind, color }, png)
   }).catch(fail).finally(() => settle(entry))
+}
+
+/** Fill & Sign quick form mark (✓ / ✗): one click stamps a crisp FreeText mark. */
+function commitQuickMark(gs: Gesture, symbol: '✓' | '✗'): void {
+  const c = ctrl.value
+  const m = mgr.value
+  if (!c || !m) return
+  const [x, y] = gs.pts
+  const fs = Math.max(12, st.fontSize)
+  const half = fs * 0.7
+  const quad = normRect({ x1: x - half, y1: y - half, x2: x + half, y2: y + half })
+  const rotate = c.pageGeometry(gs.page).rotation || undefined
+  const draw: DrawData = { width: 0, fontSize: fs, ...(rotate ? { rotate } : {}) }
+  const anchor: AnchorData = { page: gs.page, quads: [quad], pre: '', post: '', draw }
+  const color = st.color
+  inkId = null
+  queue = queue.then(async () => {
+    await m.addDrawn({ anchor, kind: 'textbox', color, note: symbol })
+  }).catch(fail)
 }
 
 // ── eraser ───────────────────────────────────────────────────────────────
@@ -505,7 +530,7 @@ defineExpose({ penOnly })
         @click="pickColor(c)"
       />
       <span class="dt-sep"></span>
-      <template v-if="tool === 'text'">
+      <template v-if="tool === 'text' || tool === 'check' || tool === 'cross'">
         <button
           v-for="f in FONT_SIZES" :key="f"
           class="dt-size" :class="{ on: st.fontSize === f }"
@@ -513,7 +538,7 @@ defineExpose({ penOnly })
           @click="pickFont(f)"
         >A</button>
       </template>
-      <template v-else>
+      <template v-else-if="tool !== 'whiteout'">
         <button
           v-for="w in PEN_WIDTHS" :key="w"
           class="dt-size" :class="{ on: st.width === w }" :title="t('dr.width')" :data-width="w"

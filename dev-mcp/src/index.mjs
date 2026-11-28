@@ -32,6 +32,7 @@ import {
   filterAnnotations, toAnkiTsv, toObsidianSr,
   suggestPdfFilename,
   extractLatexFromItems, buildTopicDigest, computeVisualDiff,
+  citeKey, formatAuthorsShort, retrieveMultiDoc, buildComparisonMatrix,
 } from '@solopdf/core'
 import { inflateSync } from 'node:zlib'
 // FB2 / TIFF go through the CLI's format module (same core parser as the app)
@@ -43,7 +44,7 @@ function checkWrite() {
   if (!ALLOW_WRITE) throw new Error('写入操作需要以 --allow-write 参数启动 MCP 服务')
 }
 
-const server = new McpServer({ name: 'solopdf', version: '1.1.0' })
+const server = new McpServer({ name: 'solopdf', version: '1.3.0' })
 
 /** pdfjs-dist package root: its packed CMaps are what turn non-embedded CJK
  *  fonts (STSong-Light + UniGB-UCS2-H …) into text instead of nothing */
@@ -939,6 +940,94 @@ server.tool(
     }
     const { bib, keys } = exportBibtexLibrary(items.map((x) => ({ meta: x.meta })))
     return text({ count: items.length, keys, bib })
+  },
+)
+
+server.tool(
+  'solopdf_retrieve_multi',
+  '跨多篇 PDF 本地 BM25 检索（只读，不调外部模型）：对文件夹或多个 PDF 建立联合索引并返回按单篇上限去重后的最相关原文片段与 [CiteKey, p.N]',
+  {
+    paths: z.array(z.string()).min(1).describe('PDF 文件或文件夹路径列表'),
+    query: z.string().min(1).describe('检索问题或关键词'),
+    k: z.number().int().min(1).max(30).default(10),
+    maxPerDoc: z.number().int().min(1).max(10).default(3),
+  },
+  async ({ paths, query, k, maxPerDoc }) => {
+    const pdfs = []
+    for (const p of paths) {
+      if (!existsSync(p)) continue
+      const st = statSync(p)
+      if (st.isDirectory()) {
+        for (const e of await readdir(p, { withFileTypes: true })) {
+          if (e.isFile() && /\.pdf$/i.test(e.name)) pdfs.push(nodePath.join(p, e.name))
+        }
+      } else if (/\.pdf$/i.test(p)) pdfs.push(p)
+    }
+    const docs = []
+    for (const f of pdfs) {
+      try {
+        const doc = await open(f)
+        try {
+          const meta = extractCitation(await readCitationInput(doc, nodePath.basename(f), 2))
+          const pages = []
+          const maxP = Math.min(doc.numPages, 80)
+          for (let p = 1; p <= maxP; p++) {
+            const pg = await doc.getPage(p)
+            const tc = await pg.getTextContent()
+            pages.push({ page: p, text: textFromItems(tc.items) })
+          }
+          docs.push({ docId: nodePath.resolve(f), label: citeKey(meta), title: meta.title || nodePath.basename(f), pages })
+        } finally { await doc.destroy() }
+      } catch { /* skip unreadable */ }
+    }
+    const hits = retrieveMultiDoc(docs, query, { k, maxPerDoc })
+    return text({ query, docCount: docs.length, hits })
+  },
+)
+
+server.tool(
+  'solopdf_compare_matrix',
+  '离线多论文对比矩阵生成（只读）：提取多篇 PDF 元数据及同目录 .annotations.md 精读笔记，生成带 solopdf:// 深链的 Markdown 对比表格',
+  {
+    paths: z.array(z.string()).min(1).describe('PDF 文件或文件夹路径列表'),
+    locale: z.enum(['zh', 'en']).default('zh'),
+  },
+  async ({ paths, locale }) => {
+    const pdfs = []
+    for (const p of paths) {
+      if (!existsSync(p)) continue
+      const st = statSync(p)
+      if (st.isDirectory()) {
+        for (const e of await readdir(p, { withFileTypes: true })) {
+          if (e.isFile() && /\.pdf$/i.test(e.name)) pdfs.push(nodePath.join(p, e.name))
+        }
+      } else if (/\.pdf$/i.test(p)) pdfs.push(p)
+    }
+    const papers = []
+    for (const f of pdfs) {
+      try {
+        const doc = await open(f)
+        let meta
+        try { meta = extractCitation(await readCitationInput(doc, nodePath.basename(f), 2)) }
+        finally { await doc.destroy() }
+        const scPath = f.replace(/\.pdf$/i, '.annotations.md')
+        let annotations
+        if (existsSync(scPath)) {
+          try { annotations = parse(await readFile(scPath, 'utf8')).annotations } catch { /* ignore */ }
+        }
+        papers.push({
+          citeKey: citeKey(meta),
+          title: meta.title || nodePath.basename(f),
+          authors: meta.authors?.length ? formatAuthorsShort(meta.authors) : undefined,
+          year: meta.year,
+          venue: meta.journal || (meta.arxiv ? `arXiv:${meta.arxiv}` : meta.publisher),
+          doi: meta.doi,
+          path: nodePath.resolve(f),
+          annotations,
+        })
+      } catch { /* skip */ }
+    }
+    return text({ count: papers.length, markdown: buildComparisonMatrix(papers, { locale }) })
   },
 )
 
