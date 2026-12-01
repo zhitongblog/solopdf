@@ -903,7 +903,7 @@ const paletteCommands = computed<PaletteCommand[]>(() => {
   const tab = store.activeTab
   const isPdf = tab?.kind === 'pdf' && !tab.bookMode
   const cmds: PaletteCommand[] = [
-    { id: 'act:open', group: 'action', icon: '📂', title: t('tb.open'), shortcut: '⌘O', run: () => void pickAndOpen() },
+    { id: 'act:open', group: 'action', icon: '📂', title: t('tab.open'), shortcut: '⌘O', run: () => void pickAndOpen() },
     { id: 'act:quickcite', group: 'action', icon: '❝', title: t('qc.title'), shortcut: '⌘⇧K', run: () => { quickCiteOpen.value = true } },
     { id: 'act:settings', group: 'action', icon: '⚙', title: t('tb.settings'), shortcut: '⌘,', run: () => { settingsOpen.value = true } },
     { id: 'act:sidebar', group: 'action', icon: '◧', title: t('tb.sidebar'), shortcut: '⌘B', run: () => { store.settings.sidebarOpen = !store.settings.sidebarOpen } },
@@ -915,14 +915,14 @@ const paletteCommands = computed<PaletteCommand[]>(() => {
       { id: 'act:ai', group: 'action', icon: '✨', title: t('ai.title'), shortcut: '⌘J', run: () => toggleAi() },
       { id: 'act:bookmark', group: 'action', icon: '🔖', title: t('tb.bookmark'), shortcut: '⌘D', run: () => toggleBookmark() },
       { id: 'act:print', group: 'action', icon: '🖨', title: t('tb.print'), shortcut: '⌘P', run: () => void doPrint() },
-      { id: 'act:fs', group: 'action', icon: '⤢', title: t('fs.enter'), shortcut: 'F11', run: () => void setReadingFs(!readingFs.value) },
-      { id: 'act:ruler', group: 'action', icon: '📏', title: t('vm.ruler'), shortcut: 'L', run: () => toggleRuler() },
+      { id: 'act:fs', group: 'action', icon: '⤢', title: readingFs.value ? t('vm.exitFullscreen') : t('vm.fullscreen'), shortcut: 'F11', run: () => void setReadingFs(!readingFs.value) },
+      { id: 'act:ruler', group: 'action', icon: '📏', title: t('ra.ruler'), shortcut: 'L', run: () => toggleRuler() },
     )
   }
   if (isPdf) {
     cmds.push(
-      { id: 'act:split', group: 'action', icon: '◫', title: t('sp.toggle'), shortcut: '⌘\\', run: () => toggleSplit() },
-      { id: 'act:present', group: 'action', icon: '▶', title: t('pr.start'), shortcut: 'F5', run: () => startPresentation() },
+      { id: 'act:split', group: 'action', icon: '◫', title: t('vm.split'), shortcut: '⌘\\', run: () => toggleSplit() },
+      { id: 'act:present', group: 'action', icon: '▶', title: t('vm.present'), shortcut: 'F5', run: () => startPresentation() },
       { id: 'act:ocr', group: 'action', icon: '🔤', title: t('ocr.title'), run: () => { ocrOpen.value = true } },
       { id: 'act:doctools', group: 'action', icon: '🛠', title: t('dt.title'), run: () => { docToolsOpen.value = true } },
       { id: 'act:compare', group: 'action', icon: '⇆', title: t('cmp.title'), run: () => { compareDialog.value = { a: tab.id } } },
