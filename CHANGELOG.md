@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v1.3.1 — 修复 iOS 15.8 白屏与千页大 PDF 打开/翻页卡顿
+
+### 兼容性修复（iOS 15.8 / iPad mini 4）
+- **彻底修复 iOS 15.8（Safari 15.6）安装后打开白屏**：将 Vite 构建目标调整为 `['es2020', 'safari15']`，自动降级 `pdfjs-dist@5.x` 主包与 Worker 中的 ES2022 类静态初始化块（`static { ... }`），消除旧版 WKWebView 解析期 `SyntaxError`
+- **补齐旧版 Safari 运行时 Polyfill**：在 `shims.js`（同时注入主线程与 Worker）新增 `Array.prototype.toSorted` / `toReversed` / `toSpliced` 与 `AbortSignal.timeout` / `AbortSignal.any`
+
+### 千页大 PDF 性能与内存优化
+- **真正按需分段加载（`disableAutoFetch: true`）**：打开 1000+ 页大 PDF 不再经 Tauri IPC 自动全量拉取整个文件，首屏秒开
+- **停止打开时的千页后台全量扫页**：超过 200 页的大文档跳过打开时的后台逐页附件/注释全量扫描（文档级 `/EmbeddedFiles` 照常即时列出，页内回形针按需呈现，用户主动导入注释仍支持全量扫描）
+- **渲染器热路径降维与内存回收**：消除缩放/旋转时的 $O(N^2)$ `invalidateRendered` 扫描、`currentPage()` / `visibleRows()` 改为二分查找 $O(\log N)$、`update()` 与单页翻页（`swapPagedRow`）改为 $O(1)$、`buildSlots()` 改用 `DocumentFragment` 批量挂载、离屏页释放时调用 `page.cleanup()` 回收 pdf.js 图像与操作列表内存
+- **超大目录懒解析与缩略图内存回收**：目录超过 80 条时同步建树、点击时懒解析目标页，缩略图渲染后立即 `page.cleanup()`
+
 ## v1.3.0 — 跨论文局部 RAG 问答、多论文对比矩阵、Fill & Sign 填表、全局命令面板与正则批量高亮
 
 ### 学术工作台升级（合集 · 跨论文 RAG · 对比矩阵）

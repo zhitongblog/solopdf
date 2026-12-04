@@ -174,6 +174,11 @@ export class PdfViewerController {
   private rows: Row[] = []
   private rowOfPage: number[] = []
   private currentRow = 0
+  /** 0-based page indices currently rendered, rendering, or holding a canvas */
+  private activePages = new Set<number>()
+  /** in paged mode, the single row currently visible in DOM (-1 when continuous) */
+  private shownPagedRow = -1
+  private areaW = 0
   private area: HTMLDivElement
   private destroyed = false
   private scrollRaf = 0
@@ -295,6 +300,7 @@ export class PdfViewerController {
   }
 
   private buildSlots(p1: PDFPageProxy): void {
+    const frag = document.createDocumentFragment()
     for (let i = 0; i < this.numPages; i++) {
       const el = document.createElement('div')
       el.className = 'pv-page'
@@ -302,7 +308,7 @@ export class PdfViewerController {
       const inner = document.createElement('div')
       inner.className = 'pv-page-inner'
       el.appendChild(inner)
-      this.area.appendChild(el)
+      frag.appendChild(el)
       this.slots.push({
         el, inner, canvas: null, textLayerDiv: null, hlLayer: null, drawLayer: null,
         page: i === 0 ? p1 : null,
@@ -312,6 +318,7 @@ export class PdfViewerController {
         left: 0, top: 0,
       })
     }
+    this.area.appendChild(frag)
   }
 
   /** group pages into rows according to spread settings */
@@ -381,8 +388,51 @@ export class PdfViewerController {
       }
       if (shown) top += row.height + PAGE_GAP
     }
+    this.areaW = areaW
+    this.shownPagedRow = paged ? this.currentRow : -1
     this.area.style.height = `${Math.max(0, top - PAGE_GAP)}px`
     this.area.style.width = `${areaW}px`
+  }
+
+  /** O(1) row swap for paged mode — avoids touching 1000+ hidden DOM nodes per page turn */
+  private swapPagedRow(prevRi: number, nextRi: number): void {
+    if (this.shownPagedRow !== prevRi) {
+      this.relayout()
+      return
+    }
+    const prev = this.rows[prevRi]
+    if (prev) {
+      prev.top = -1
+      for (const p of prev.pages) {
+        const s = this.slots[p]
+        if (s) { s.top = -1; s.el.style.display = 'none' }
+      }
+    }
+    const row = this.rows[nextRi]
+    if (row) {
+      row.top = 0
+      let x = (this.areaW - row.width) / 2
+      for (const p of row.pages) {
+        const s = this.slots[p]
+        const sz = this.sizeOf(p)
+        s.left = x
+        s.top = 0
+        s.el.style.display = ''
+        s.el.style.left = `${x}px`
+        s.el.style.top = '0px'
+        s.el.style.width = `${sz.w}px`
+        s.el.style.height = `${sz.h}px`
+        const full = this.fullSizeOf(p)
+        const off = cropOffset(this.boxes[p], this.rotationOf(p), this.crop, this.scale)
+        s.inner.style.left = `${-off.x}px`
+        s.inner.style.top = `${-off.y}px`
+        s.inner.style.width = `${full.w}px`
+        s.inner.style.height = `${full.h}px`
+        x += sz.w + SPREAD_GAP
+      }
+      this.area.style.height = `${Math.max(0, row.height)}px`
+    }
+    this.shownPagedRow = nextRi
   }
 
   applyFit(): void {
@@ -539,13 +589,14 @@ export class PdfViewerController {
   }
 
   private invalidateRendered(): void {
-    for (const s of this.slots) {
+    for (const i of this.activePages) {
+      const s = this.slots[i]
+      if (!s) continue
       if (s.renderTask) { s.renderTask.cancel(); s.renderTask = null }
       s.rendered = false
       s.rendering = false
       // keep the old canvas visible (CSS-scaled) until replaced, unless the
       // rotation changed — a 90°-stale canvas at the new box size is garbage
-      const i = this.slots.indexOf(s)
       if (s.canvas && s.renderedRotation === this.rotationOf(i)) {
         const full = this.fullSizeOf(i)
         s.canvas.style.width = `${full.w}px`
@@ -557,17 +608,29 @@ export class PdfViewerController {
     }
   }
 
+  /** binary search: first row whose bottom (top + height + PAGE_GAP) exceeds y */
+  private findRowAt(y: number): number {
+    let lo = 0
+    let hi = this.rows.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      const r = this.rows[mid]
+      if (r.top + r.height + PAGE_GAP <= y) lo = mid + 1
+      else hi = mid
+    }
+    return lo
+  }
+
   // ── navigation ───────────────────────────────────────────────────────────
 
   currentPage(): number {
     if (this.scrollMode === 'paged') {
       return (this.rows[this.currentRow]?.pages[0] ?? 0) + 1
     }
+    if (!this.rows.length) return 1
     const mid = this.scroll.scrollTop + this.scroll.clientHeight / 3
-    for (const row of this.rows) {
-      if (mid >= row.top && mid < row.top + row.height + PAGE_GAP) return row.pages[0] + 1
-    }
-    return this.rows.length ? this.rows[this.rows.length - 1].pages[0] + 1 : 1
+    const ri = this.findRowAt(mid)
+    return this.rows[ri].pages[0] + 1
   }
 
   scrollToPage(page: number, offsetRatio = 0): void {
@@ -578,8 +641,9 @@ export class PdfViewerController {
     if (this.scrollMode === 'paged') {
       const changed = ri !== this.currentRow
       if (changed) {
+        const prev = this.currentRow
         this.currentRow = ri
-        this.relayout()
+        this.swapPagedRow(prev, ri)
       }
       this.scroll.scrollTop = row.height * offsetRatio
       if (changed) this.settle()
@@ -593,8 +657,9 @@ export class PdfViewerController {
     if (this.scrollMode === 'paged') {
       const ri = Math.min(Math.max(this.currentRow + dir, 0), this.rows.length - 1)
       if (ri === this.currentRow) return
+      const prev = this.currentRow
       this.currentRow = ri
-      this.relayout()
+      this.swapPagedRow(prev, ri)
       this.scroll.scrollTop = 0
       this.update()
       this.onVisiblePage(this.currentPage())
@@ -726,8 +791,7 @@ export class PdfViewerController {
     }
     const topEdge = this.scroll.scrollTop
     const botEdge = topEdge + this.scroll.clientHeight
-    let first = 0
-    while (first < this.rows.length - 1 && this.rows[first].top + this.rows[first].height < topEdge) first++
+    const first = this.findRowAt(topEdge)
     let last = first
     while (last < this.rows.length - 1 && this.rows[last].top < botEdge) last++
     return [Math.max(0, first - RENDER_BUFFER), Math.min(this.rows.length - 1, last + RENDER_BUFFER)]
@@ -738,19 +802,22 @@ export class PdfViewerController {
     const [lo, hi] = this.visibleRows()
     const live = new Set<number>()
     for (let ri = lo; ri <= hi; ri++) for (const p of this.rows[ri].pages) live.add(p)
-    for (let i = 0; i < this.slots.length; i++) {
-      const s = this.slots[i]
-      if (live.has(i)) {
-        if (!s.rendered && !s.rendering) void this.renderPage(i)
-      } else if (s.rendered || s.rendering) {
-        this.releasePage(s)
+    for (const i of [...this.activePages]) {
+      if (!live.has(i)) {
+        const s = this.slots[i]
+        if (s) this.releasePage(s, i)
       }
+    }
+    for (const i of live) {
+      const s = this.slots[i]
+      if (s && !s.rendered && !s.rendering) void this.renderPage(i)
     }
   }
 
   private async renderPage(i: number): Promise<void> {
     const s = this.slots[i]
     s.rendering = true
+    this.activePages.add(i)
     try {
       if (!s.page) s.page = await this.doc.getPage(i + 1)
       const real = boxOf(s.page)
@@ -1452,7 +1519,7 @@ export class PdfViewerController {
     return await this.doc.saveDocument()
   }
 
-  private releasePage(s: PageSlot): void {
+  private releasePage(s: PageSlot, i?: number): void {
     if (s.renderTask) { s.renderTask.cancel(); s.renderTask = null }
     s.inner.textContent = ''
     s.canvas = null
@@ -1461,6 +1528,11 @@ export class PdfViewerController {
     s.drawLayer = null
     s.rendered = false
     s.rendering = false
+    if (s.page) {
+      try { s.page.cleanup() } catch { /* ignore */ }
+      s.page = null
+    }
+    if (i !== undefined) this.activePages.delete(i)
     // keep textIndex — cheap, and search/anchor need it
   }
 
@@ -2086,7 +2158,8 @@ export class PdfViewerController {
     clearTimeout(this.hoverTimer)
     clearTimeout(this.pressTimer)
     clearTimeout(this.hoverRaf)
-    for (const s of this.slots) this.releasePage(s)
+    for (let i = 0; i < this.slots.length; i++) this.releasePage(this.slots[i], i)
+    this.activePages.clear()
     this.area.remove()
     if (!keepDoc) void this.doc.destroy()
   }

@@ -441,8 +441,8 @@ async function openPath(rawPath: string, jumpTo?: { page: number; annot?: string
     await mgr.load()
     tab.sidecarLocation = mgr.sidecarLocation
     // annotations other apps left inside the PDF → import banner (background:
-    // getAnnotations per page, no text extraction until the user says so)
-    void mgr.scanPdf(doc).then(() => { store.docTick++ }).catch(() => {})
+    // deferred & skipped on huge 200+ page docs so opening stays instant)
+    void mgr.scanPdf(doc, { background: true }).then(() => { store.docTick++ }).catch(() => {})
 
     addRecent(path)
     noteOpened(tab)

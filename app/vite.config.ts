@@ -160,6 +160,10 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
-    target: 'es2022',
+    // Safari 15.6 (iOS 15.8, e.g. iPad mini 4) does not support ES2022 class
+    // static initialization blocks (`static { ... }`), which pdfjs-dist 5.x
+    // ships in both pdf.mjs and pdf.worker.mjs. Targeting safari15 ensures
+    // esbuild lowers them so older iOS WebViews don't hit a SyntaxError white screen.
+    target: ['es2020', 'safari15'],
   },
 })

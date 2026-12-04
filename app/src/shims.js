@@ -316,3 +316,56 @@ if (typeof ReadableStream !== 'undefined' && !(Symbol.asyncIterator in ReadableS
     }
   }
 }
+
+// Array change-by-copy (ES2023) — Safari 16.0+. Missing on iOS 15.8 (Safari 15.6).
+;(function installArrayByCopy() {
+  const P = Array.prototype
+  if (typeof P.toSorted !== 'function') {
+    P.toSorted = function (compareFn) {
+      return [...this].sort(compareFn)
+    }
+  }
+  if (typeof P.toReversed !== 'function') {
+    P.toReversed = function () {
+      return [...this].reverse()
+    }
+  }
+  if (typeof P.toSpliced !== 'function') {
+    P.toSpliced = function (start, deleteCount, ...items) {
+      const copy = [...this]
+      if (arguments.length === 0) return copy
+      if (arguments.length === 1) copy.splice(start)
+      else copy.splice(start, deleteCount, ...items)
+      return copy
+    }
+  }
+})()
+
+// AbortSignal.timeout / AbortSignal.any — Safari 16.0 / 17.4+. Missing on iOS 15.8.
+if (typeof AbortSignal === 'function') {
+  if (typeof AbortSignal.timeout !== 'function') {
+    AbortSignal.timeout = function (ms) {
+      const ctrl = new AbortController()
+      setTimeout(() => ctrl.abort(new DOMException('The operation timed out.', 'TimeoutError')), ms)
+      return ctrl.signal
+    }
+  }
+  if (typeof AbortSignal.any !== 'function') {
+    AbortSignal.any = function (signals) {
+      const ctrl = new AbortController()
+      const list = [...signals]
+      for (const s of list) {
+        if (s.aborted) {
+          ctrl.abort(s.reason)
+          return ctrl.signal
+        }
+      }
+      const onAbort = function () {
+        ctrl.abort(this.reason)
+        for (const s of list) s.removeEventListener('abort', onAbort)
+      }
+      for (const s of list) s.addEventListener('abort', onAbort, { once: true })
+      return ctrl.signal
+    }
+  }
+}

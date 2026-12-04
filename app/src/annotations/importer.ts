@@ -16,8 +16,20 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { scanPdfAnnotations, needsLineFix, fixLineDirections, type PdfAnnot } from '@solopdf/core'
 
+/** Background auto-scan on open skips huge PDFs so opening a 1000+ page book
+ *  doesn't hammer the pdf.js worker with 1000 sequential getPage/getAnnotations
+ *  calls. Explicit user-initiated import still scans the full document. */
+const AUTO_SCAN_MAX_PAGES = 200
+
 /** Every importable annotation in the PDF, /L directions restored. */
-export async function scanForImport(doc: PDFDocumentProxy): Promise<PdfAnnot[]> {
+export async function scanForImport(
+  doc: PDFDocumentProxy,
+  opts: { background?: boolean } = {},
+): Promise<PdfAnnot[]> {
+  if (opts.background) {
+    if (doc.numPages > AUTO_SCAN_MAX_PAGES) return []
+    await new Promise((r) => setTimeout(r, 1200))
+  }
   const pdf = await scanPdfAnnotations(doc)
   // pdf.js normalizes Line /L; the raw bytes are only fetched (whole file)
   // when a diagonal or arrowed line actually needs its direction back

@@ -44,9 +44,11 @@ export async function openDocument(
 
   const task = pdfjs.getDocument({
     range: transport,
-    // enable pdf.js internal chunked loading heuristics
+    // enable pdf.js internal chunked loading heuristics; keep auto-fetch off
+    // so 1000+ page PDFs don't flood Tauri IPC by eagerly downloading every byte
     rangeChunkSize: 1 << 16,
-    disableAutoFetch: false,
+    disableAutoFetch: true,
+    disableStream: true,
     // CJK: pdf.js needs cmaps for many Chinese PDFs
     cMapUrl: cmapsUrl(),
     cMapPacked: true,

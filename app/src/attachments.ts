@@ -23,8 +23,10 @@ import { tabCloseHooks, type TabState } from './store'
 import { platform, isMobile, isTauri } from './platform'
 import { t } from './i18n'
 
-/** the page sweep stops here; paperclips on later pages still work when shown */
-const MAX_SWEEP_PAGES = 3000
+/** background page sweep only runs for modest-sized docs; on large PDFs
+ *  (e.g. 1000+ pages) scanning every page competes with rendering and bloats
+ *  memory — paperclips on any page still appear & work when that page renders. */
+const MAX_SWEEP_PAGES = 200
 
 export const attachView = reactive<Record<number, { list: AttachmentInfo[]; scanning: boolean }>>({})
 /** bytes, kept out of Vue's reach */
@@ -64,8 +66,12 @@ export async function scanAttachments(tab: TabState, doc: PDFDocumentProxy): Pro
 }
 
 async function sweepPages(tabId: number, doc: PDFDocumentProxy): Promise<void> {
+  if (doc.numPages > MAX_SWEEP_PAGES) {
+    if (attachView[tabId]) attachView[tabId].scanning = false
+    return
+  }
   // let the first pages render before competing with them
-  await new Promise((r) => setTimeout(r, 800))
+  await new Promise((r) => setTimeout(r, 1200))
   const last = Math.min(doc.numPages, MAX_SWEEP_PAGES)
   try {
     for (let p = 1; p <= last; p++) {
@@ -73,7 +79,7 @@ async function sweepPages(tabId: number, doc: PDFDocumentProxy): Promise<void> {
       const page = await doc.getPage(p)
       const annots = await page.getAnnotations({ intent: 'display' }).catch(() => [])
       register(tabId, annotationAttachments(p, annots))
-      if (p % 16 === 0) await new Promise((r) => setTimeout(r, 0))
+      if (p % 8 === 0) await new Promise((r) => setTimeout(r, 32))
     }
   } catch { /* document destroyed mid-sweep */ }
   if (attachView[tabId]) attachView[tabId].scanning = false

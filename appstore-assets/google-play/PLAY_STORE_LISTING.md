@@ -1,28 +1,28 @@
-# SoloPDF v1.2.0 — Google Play Console 提审清单与商店文案
+# SoloPDF v1.3.1 — Google Play Console 提审清单与商店文案
 
 ## 1. 上传软件包（App Bundle）
 - **Application ID**: `app.solopdf`
-- **AAB 路径**: `dist-android/SoloPDF_1.2.0.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
-- **通用 APK 路径**: `dist-android/SoloPDF_1.2.0_universal.apk`
+- **AAB 路径**: `dist-android/SoloPDF_1.3.1.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
+- **通用 APK 路径**: `dist-android/SoloPDF_1.3.1_universal.apk`
 
-## 2. 版本更新说明（What's New in v1.2.0，≤500 字符）
+## 2. 版本更新说明（What's New in v1.3.1，≤500 字符）
 
 ### 简体中文 (`zh-CN`)
 ```text
-SoloPDF v1.2.0 更新：
-• 轻量学术文献管理：书架新增「学术列表」视图，支持未读/在读/已精读状态、批量提取元数据与 DOI/arXiv 联网补全
-• 整库 BibTeX 导出/导入与快搜引用：一键导出 references.bib 或导入 .bib 关联本地 PDF，支持一键复制多种引用格式
-• 文内引文穿透与双指缩放：点击文中 [12] 自动匹配本地书架论文；新增双指捏合缩放与双击缩放
-• Android 原生矢量打印：接入系统 PrintManager 原生打印，工具栏打印按钮现已全面可用
+SoloPDF v1.3.1 更新：
+• 千页大 PDF 性能与内存大幅优化：改为按需分段加载、消除打开时的千页后台扫页与渲染瓶颈、大目录懒解析并及时回收离屏页内存，翻阅超大文件更流畅
+• 学术工作台升级：新增书架合集与多选、跨论文 BM25 RAG 问答（含可点击跳页引用）及离线多论文对比矩阵导出
+• Fill & Sign 填表：新增白框遮盖（Whiteout）与单击即放的 ✓ / ✗ 勾选符
+• 检索与效率提升：新增全局命令面板、正则搜索（.*）与 PDF 一键全部高亮
 ```
 
 ### English (`en-US`)
 ```text
-What's New in SoloPDF v1.2.0:
-• Academic Library Table: toggle Cover Grid / Table view with reading status, batch metadata scan & DOI/arXiv lookup
-• BibTeX & Quick Cite: export references.bib, import .bib to auto-link local PDFs, and copy citations in one tap
-• Citation Penetration & Zoom: jump from [12] previews to local library papers; added pinch-to-zoom & double-tap zoom
-• Native Android Printing: native PrintManager vector PDF printing directly from the toolbar
+What's New in SoloPDF v1.3.1:
+• 1000+ Page PDF Speed & Memory Overhaul: on-demand range loading, no eager full-doc background scans, faster scroll/page-turn hot paths, lazy large outlines, and offscreen page cleanup
+• Academic Workbench: library collections, cross-paper BM25 RAG Q&A with clickable page citations, and offline Comparison Matrix export
+• Fill & Sign: Whiteout cover tool and one-tap ✓ / ✗ checkmarks
+• Search & Navigation: global Command Palette, regex search, and Highlight All
 ```
 
 ## 3. 图形素材（位于 `appstore-assets/google-play/`）

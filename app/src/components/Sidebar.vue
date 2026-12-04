@@ -86,8 +86,10 @@ onMounted(revealActiveTab)
 interface OutlineNode {
   title: string
   page: number | null
-  /** exact destination (page + coordinates), when the entry has one */
+  /** exact destination (page + coordinates), when resolved */
   dest: LinkDest | null
+  /** raw pdf.js dest for lazy resolution on large outlines */
+  rawDest: unknown
   /** entries that point at a web page instead */
   url: string | null
   children: OutlineNode[]
@@ -96,17 +98,33 @@ interface OutlineNode {
 }
 const outline = ref<OutlineNode[]>([])
 
+function countOutline(items: any[]): number {
+  let n = 0
+  for (const it of items) {
+    n++
+    if (it.items?.length) n += countOutline(it.items)
+  }
+  return n
+}
+
 async function loadOutline(d: PDFDocumentProxy): Promise<void> {
   outline.value = []
   const raw = await d.getOutline().catch(() => null)
   if (!raw) return
+  // On large books (1000+ pages, hundreds of outline items), resolving every
+  // destination eagerly hammers the pdf.js worker with hundreds of sequential
+  // getPageIndex IPC round-trips. Build the tree synchronously and resolve
+  // destinations lazily on click when the outline is large.
+  const eager = countOutline(raw) <= 80
   const build = async (items: any[], depth: number): Promise<OutlineNode[]> => {
     const out: OutlineNode[] = []
     for (const it of items) {
-      // unresolvable dest → title-only node
-      const dest = it.dest != null ? await resolveDestination(d, it.dest) : null
+      const dest = eager && it.dest != null ? await resolveDestination(d, it.dest) : null
       out.push({
-        title: it.title ?? '', page: dest?.page ?? null, dest,
+        title: it.title ?? '',
+        page: dest?.page ?? null,
+        dest,
+        rawDest: it.dest ?? null,
         url: dest ? null : safeExternalUrl(it.url ?? it.unsafeUrl),
         children: it.items?.length ? await build(it.items, depth + 1) : [],
         open: depth < 1,
@@ -174,6 +192,7 @@ async function renderThumb(d: PDFDocumentProxy, pageNum: number, el: HTMLElement
     } as any).promise
     // first render replaces the placeholder; a layer change replaces the canvas
     ;(el.querySelector('.thumb-ph') ?? el.querySelector('canvas'))?.replaceWith(canvas)
+    try { page.cleanup() } catch { /* ignore */ }
   } catch { /* thumb render failure is cosmetic */ }
 }
 
@@ -347,7 +366,14 @@ function jumpPage(p: number): void {
   if (tab.value && c) jump(tab.value.id, () => { c.scrollToPage(p); c.settle() })
   closeIfNarrow()
 }
-function followOutline(n: OutlineNode): void {
+async function followOutline(n: OutlineNode): Promise<void> {
+  if (!n.dest && n.rawDest != null && doc.value) {
+    n.dest = await resolveDestination(doc.value, n.rawDest)
+    if (n.dest) {
+      n.page = n.dest.page
+      n.url = null
+    }
+  }
   if (n.url) { void openExternal(n.url); return }
   if (n.dest) ctrl.value?.goToDest(n.dest)
   else if (n.page) { jumpPage(n.page); return }

@@ -353,8 +353,13 @@ export class AnnotationManager {
   }
 
   /** look for importable annotations in the PDF (once per document) */
-  async scanPdf(doc: PDFDocumentProxy): Promise<PdfAnnot[]> {
-    if (!this.pdfAnnots) this.pdfAnnots = await scanForImport(doc)
+  async scanPdf(doc: PDFDocumentProxy, opts: { background?: boolean } = {}): Promise<PdfAnnot[]> {
+    if (!this.pdfAnnots) {
+      const found = await scanForImport(doc, opts)
+      // don't cache a skipped background scan on huge docs, so explicit import still scans
+      if (!opts.background || doc.numPages <= 200) this.pdfAnnots = found
+      return found
+    }
     return this.pdfAnnots
   }
 
