@@ -28,7 +28,7 @@ const zhHans = {
 • 修复 iOS 15.8 / iPad mini 4 打开白屏:降级构建目标兼容 Safari 15 并补齐旧版 WebKit 运行时支持
 • 千页大 PDF 性能与内存大幅优化:改为按需分段加载、消除打开时的千页后台扫页与 O(N²) 渲染瓶颈、大目录懒解析并及时回收离屏页内存
 • 学术工作台升级:新增书架合集与多选批量操作、跨论文局部 BM25 RAG 问答(可点击跳页引用)及离线多论文对比矩阵导出
-• Fill & Sign 与效率提升:新增白框遮盖与 ✓/✗ 勾选符、全局命令面板(Cmd+K)、正则搜索一键全部高亮及桌面端右键搜索菜单`,
+• Fill & Sign 与效率提升:新增白框遮盖与快捷勾选/叉号标记、全局命令面板(Cmd+K)、正则搜索一键全部高亮及桌面端右键搜索菜单`,
 };
 
 const zhHant = {
@@ -49,7 +49,7 @@ const zhHant = {
 • 修復 iOS 15.8 / iPad mini 4 開啟白屏:降級建置目標相容 Safari 15 並補齊舊版 WebKit 執行期支援
 • 千頁大 PDF 效能與記憶體大幅優化:改為按需分段載入、消除開啟時的千頁背景掃頁與 O(N²) 渲染瓶頸、大目錄延遲解析並即時回收離屏頁記憶體
 • 學術工作台升級:新增書架合集與多選批次操作、跨論文局部 BM25 RAG 問答(可點擊跳頁引用)及離線多論文對比矩陣匯出
-• Fill & Sign 與效率提升:新增白框遮蓋與 ✓/✗ 勾選符、全域命令面板(Cmd+K)、正則搜尋一鍵全部標記及桌面端右鍵搜尋選單`,
+• Fill & Sign 與效率提升:新增白框遮蓋與快捷勾選/叉號標記、全域命令面板(Cmd+K)、正則搜尋一鍵全部標記及桌面端右鍵搜尋選單`,
 };
 
 const enUS = {
@@ -70,7 +70,7 @@ Everything runs on your device. No data collection.`,
 • Fixed iOS 15.8 / iPad mini 4 white screen on launch by lowering the build target for Safari 15 and adding missing WebKit shims
 • Major performance & memory overhaul for 1000+ page PDFs: true on-demand range loading, skipped eager full-doc background sweeps, O(1)/O(log N) scroll & page-turn hot paths, lazy large-outline resolution, and offscreen page memory cleanup
 • Academic Workbench: Collections & multi-select, cross-paper local BM25 RAG Q&A with clickable page citations, and offline Comparison Matrix export
-• Fill & Sign & Productivity: Whiteout & ✓/✗ checkmarks, Global Command Palette (Cmd+K), regex Highlight All, and desktop right-click search menu`,
+• Fill & Sign & Productivity: Whiteout & one-tap check/cross stamps, Global Command Palette (Cmd+K), regex Highlight All, and desktop right-click search menu`,
 };
 
 const ja = {
@@ -89,7 +89,7 @@ const ja = {
 • iOS 15.8 / iPad mini 4 での起動時白画面を修正(Safari 15 互換ビルドと WebKit ポリフィル追加)
 • 1000ページ超の大容量 PDF を大幅高速化:オンデマンド分割読込、起動時の全ページ背景スキャン廃止、スクロール/ページ送り最適化、巨大目次の遅延解決、オフスクリーンページのメモリ解放
 • 学術ワークベンチ強化:コレクション分類、複数論文横断ローカル BM25 RAG 質問応答、オフライン比較マトリクス出力
-• Fill & Sign ＆操作性改善:白塗り(Whiteout)と ✓/✗ 記号、コマンドパレット(Cmd+K)、正規表現一括ハイライト、右クリック検索メニュー`,
+• Fill & Sign ＆操作性改善:白塗り(Whiteout)とチェック/バツ記号、コマンドパレット(Cmd+K)、正規表現一括ハイライト、右クリック検索メニュー`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja };
