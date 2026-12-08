@@ -1,28 +1,28 @@
-# SoloPDF v1.3.1 — Google Play Console 提审清单与商店文案
+# SoloPDF v1.3.2 — Google Play Console 提审清单与商店文案
 
 ## 1. 上传软件包（App Bundle）
 - **Application ID**: `app.solopdf`
-- **AAB 路径**: `dist-android/SoloPDF_1.3.1.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
-- **通用 APK 路径**: `dist-android/SoloPDF_1.3.1_universal.apk`
+- **AAB 路径**: `dist-android/SoloPDF_1.3.2.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
+- **通用 APK 路径**: `dist-android/SoloPDF_1.3.2_universal.apk`
 
-## 2. 版本更新说明（What's New in v1.3.1，≤500 字符）
+## 2. 版本更新说明（What's New in v1.3.2，≤500 字符）
 
 ### 简体中文 (`zh-CN`)
 ```text
-SoloPDF v1.3.1 更新：
-• 千页大 PDF 性能与内存大幅优化：改为按需分段加载、消除打开时的千页后台扫页与渲染瓶颈、大目录懒解析并及时回收离屏页内存，翻阅超大文件更流畅
-• 学术工作台升级：新增书架合集与多选、跨论文 BM25 RAG 问答（含可点击跳页引用）及离线多论文对比矩阵导出
-• Fill & Sign 填表：新增白框遮盖（Whiteout）与单击即放的 ✓ / ✗ 勾选符
-• 检索与效率提升：新增全局命令面板、正则搜索（.*）与 PDF 一键全部高亮
+SoloPDF v1.3.2 更新：
+• 修复平板/手机顶部状态栏与标签栏重叠：完整适配系统安全区，优化多标签横向滚动与横屏工具栏间距
+• 千页大 PDF 性能与内存大幅优化：改为按需分段加载、消除打开时的千页后台扫页与渲染瓶颈、大目录懒解析并及时回收离屏页内存
+• 学术工作台升级：新增书架合集、跨论文 BM25 RAG 问答（含可点击跳页引用）及离线多论文对比矩阵导出
+• Fill & Sign 与效率提升：白框遮盖、快捷勾选符、全局命令面板与正则批量高亮
 ```
 
 ### English (`en-US`)
 ```text
-What's New in SoloPDF v1.3.1:
-• 1000+ Page PDF Speed & Memory Overhaul: on-demand range loading, no eager full-doc background scans, faster scroll/page-turn hot paths, lazy large outlines, and offscreen page cleanup
-• Academic Workbench: library collections, cross-paper BM25 RAG Q&A with clickable page citations, and offline Comparison Matrix export
-• Fill & Sign: Whiteout cover tool and one-tap ✓ / ✗ checkmarks
-• Search & Navigation: global Command Palette, regex search, and Highlight All
+What's New in SoloPDF v1.3.2:
+• Fixed top tab bar overlapping system status bars on tablets & phones with safe-area insets and horizontal tab scroll
+• 1000+ Page PDF Speed & Memory Overhaul: on-demand range loading, no eager full-doc scans, faster scroll/page-turn, lazy outlines, and page cleanup
+• Academic Workbench: collections, cross-paper BM25 RAG Q&A, and offline Comparison Matrix export
+• Fill & Sign & Search: Whiteout, checkmarks, Command Palette, and regex Highlight All
 ```
 
 ## 3. 图形素材（位于 `appstore-assets/google-play/`）

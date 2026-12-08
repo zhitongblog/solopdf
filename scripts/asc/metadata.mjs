@@ -25,10 +25,9 @@ const zhHans = {
   promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
+• 修复 iPad / iPhone 顶部状态栏与标签栏重叠问题:完整适配安全区(safe-area-inset),彻底避开 iPad 左上角日期时间与 iPhone 灵动岛/刘海,并优化多标签横向滚动与横屏工具栏间距
 • 修复 iOS 15.8 / iPad mini 4 打开白屏:降级构建目标兼容 Safari 15 并补齐旧版 WebKit 运行时支持
-• 千页大 PDF 性能与内存大幅优化:改为按需分段加载、消除打开时的千页后台扫页与 O(N²) 渲染瓶颈、大目录懒解析并及时回收离屏页内存
-• 学术工作台升级:新增书架合集与多选批量操作、跨论文局部 BM25 RAG 问答(可点击跳页引用)及离线多论文对比矩阵导出
-• Fill & Sign 与效率提升:新增白框遮盖与快捷勾选/叉号标记、全局命令面板(Cmd+K)、正则搜索一键全部高亮及桌面端右键搜索菜单`,
+• 千页大 PDF 性能与内存大幅优化:改为按需分段加载、消除打开时的千页后台扫页与 O(N²) 渲染瓶颈、大目录懒解析并及时回收离屏页内存`,
 };
 
 const zhHant = {
@@ -46,10 +45,9 @@ const zhHant = {
   promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
+• 修復 iPad / iPhone 頂部狀態列與分頁列重疊問題:完整適配安全區(safe-area-inset),徹底避開 iPad 左上角日期時間與 iPhone 動態島/瀏海,並優化多分頁橫向捲動與橫屏工具列間距
 • 修復 iOS 15.8 / iPad mini 4 開啟白屏:降級建置目標相容 Safari 15 並補齊舊版 WebKit 執行期支援
-• 千頁大 PDF 效能與記憶體大幅優化:改為按需分段載入、消除開啟時的千頁背景掃頁與 O(N²) 渲染瓶頸、大目錄延遲解析並即時回收離屏頁記憶體
-• 學術工作台升級:新增書架合集與多選批次操作、跨論文局部 BM25 RAG 問答(可點擊跳頁引用)及離線多論文對比矩陣匯出
-• Fill & Sign 與效率提升:新增白框遮蓋與快捷勾選/叉號標記、全域命令面板(Cmd+K)、正則搜尋一鍵全部標記及桌面端右鍵搜尋選單`,
+• 千頁大 PDF 效能與記憶體大幅優化:改為按需分段載入、消除開啟時的千頁背景掃頁與 O(N²) 渲染瓶頸、大目錄延遲解析並即時回收離屏頁記憶體`,
 };
 
 const enUS = {
@@ -67,10 +65,9 @@ Everything runs on your device. No data collection.`,
   promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
-• Fixed iOS 15.8 / iPad mini 4 white screen on launch by lowering the build target for Safari 15 and adding missing WebKit shims
-• Major performance & memory overhaul for 1000+ page PDFs: true on-demand range loading, skipped eager full-doc background sweeps, O(1)/O(log N) scroll & page-turn hot paths, lazy large-outline resolution, and offscreen page memory cleanup
-• Academic Workbench: Collections & multi-select, cross-paper local BM25 RAG Q&A with clickable page citations, and offline Comparison Matrix export
-• Fill & Sign & Productivity: Whiteout & one-tap check/cross stamps, Global Command Palette (Cmd+K), regex Highlight All, and desktop right-click search menu`,
+• Fixed top tab bar overlapping the iPad status bar date/time and iPhone Dynamic Island/notch by adding full safe-area-inset support, horizontal tab scrolling, and landscape toolbar insets
+• Fixed iOS 15.8 / iPad mini 4 white screen on launch
+• Major speed & memory overhaul for 1000+ page PDFs: on-demand range loading, no eager full-doc background scans, faster scroll/page-turn hot paths, lazy large outlines, and offscreen page cleanup`,
 };
 
 const ja = {
@@ -86,10 +83,9 @@ const ja = {
   promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
-• iOS 15.8 / iPad mini 4 での起動時白画面を修正(Safari 15 互換ビルドと WebKit ポリフィル追加)
-• 1000ページ超の大容量 PDF を大幅高速化:オンデマンド分割読込、起動時の全ページ背景スキャン廃止、スクロール/ページ送り最適化、巨大目次の遅延解決、オフスクリーンページのメモリ解放
-• 学術ワークベンチ強化:コレクション分類、複数論文横断ローカル BM25 RAG 質問応答、オフライン比較マトリクス出力
-• Fill & Sign ＆操作性改善:白塗り(Whiteout)とチェック/バツ記号、コマンドパレット(Cmd+K)、正規表現一括ハイライト、右クリック検索メニュー`,
+• iPad の左上日時表示や iPhone のノッチ/Dynamic Island と上部タブバーが重なる問題を修正(セーフエリア対応、タブ横スクロール、横向きツールバー余白の最適化)
+• iOS 15.8 / iPad mini 4 での起動時白画面を修正
+• 1000ページ超の大容量 PDF を大幅高速化:オンデマンド分割読込、起動時の全ページ背景スキャン廃止、スクロール/ページ送り最適化、巨大目次の遅延解決、メモリ解放`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja };
@@ -143,6 +139,6 @@ export const screenshots = {
 
 // Per-platform release plan: store version string must match the attached build's train.
 export const platforms = {
-  IOS:    { versionString: '1.3.1', buildVersion: '1.3.1' },
+  IOS:    { versionString: '1.3.2', buildVersion: '1.3.2' },
   MAC_OS: { versionString: '1.12.0', buildVersion: '1.12.0' },
 };

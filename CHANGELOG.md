@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v1.3.2 — 修复 iPad / iPhone 顶部状态栏与标签栏重叠（Issue #2）
+
+### 移动端与 iPad 界面适配
+- **修复 iPad / iPhone 顶部状态栏与 UI 左上角重叠（Resolves #2）**：顶部标签栏 `.tabbar` 适配 `env(safe-area-inset-top/left/right)` 安全区，高度动态扩展为 `calc(36px + env(safe-area-inset-top, 0px))`，彻底避开 iPad 左上角日期时间与 iPhone 灵动岛/刘海区域
+- **优化窄屏与横屏安全区布局**：标签栏支持横向滚动且不挤压标签与新建按钮；工具栏 `.toolbar` 左右 padding 同步适配 `env(safe-area-inset-left/right)`，防止横屏刘海遮挡两端按钮
+
 ## v1.3.1 — 修复 iOS 15.8 白屏与千页大 PDF 打开/翻页卡顿
 
 ### 兼容性修复（iOS 15.8 / iPad mini 4）

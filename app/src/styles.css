@@ -70,11 +70,15 @@ input:focus { border-color: var(--accent); }
 /* ── tab bar ── */
 .tabbar {
   display: flex; align-items: stretch; background: var(--bg-chrome);
-  border-bottom: 1px solid var(--border); padding: 0 8px; height: 36px;
+  border-bottom: 1px solid var(--border);
+  padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
+  height: calc(36px + env(safe-area-inset-top, 0px));
+  flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
   -webkit-app-region: drag; user-select: none; gap: 2px;
 }
+.tabbar::-webkit-scrollbar { display: none; }
 .tabbar .tab {
-  -webkit-app-region: no-drag;
+  -webkit-app-region: no-drag; flex-shrink: 0;
   display: flex; align-items: center; gap: 6px; padding: 0 10px;
   max-width: 220px; border-radius: 8px 8px 0 0; margin-top: 4px;
   color: var(--fg-dim); font-size: 12px; cursor: default; position: relative;
@@ -82,9 +86,9 @@ input:focus { border-color: var(--accent); }
 .tabbar .tab.active { background: var(--bg); color: var(--fg); }
 .tabbar .tab .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabbar .tab .tab-close { padding: 0 3px; border-radius: 4px; font-size: 13px; line-height: 1; }
-.tabbar .tab-new { -webkit-app-region: no-drag; align-self: center; font-size: 16px; padding: 2px 9px; }
+.tabbar .tab-new { -webkit-app-region: no-drag; flex-shrink: 0; align-self: center; font-size: 16px; padding: 2px 9px; }
 .tabbar-spacer { flex: 1; }
-.tabbar-macpad { width: 70px; }
+.tabbar-macpad { width: 70px; flex-shrink: 0; }
 
 /* ── toolbar ── */
 .toolbar-wrap {
@@ -93,7 +97,8 @@ input:focus { border-color: var(--accent); }
 }
 .toolbar {
   flex: 1; min-width: 0;
-  display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));
   background: transparent;
   user-select: none; flex-wrap: nowrap;
 }
