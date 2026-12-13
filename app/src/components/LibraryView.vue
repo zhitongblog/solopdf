@@ -26,14 +26,17 @@ import {
 } from '../library'
 import { currentLocale, t } from '../i18n'
 import { isSupporter, initSupporterState } from '../supporter'
+import { APP_VERSION } from '../updater'
 import SupportDialog from './SupportDialog.vue'
 
 const emit = defineEmits<{
   open: [path: string]
   pick: []
   ocrImage: []
+  imagesToPdf: []
   search: []
   askMulti: [paths: string[]]
+  settings: []
   toast: [msg: string]
 }>()
 
@@ -403,11 +406,15 @@ const KIND_GLYPH: Record<string, string> = {
 <template>
   <div class="lb" :class="{ phone }" @click="citeMenuPath = null">
     <header class="lb-head">
-      <h1>SoloPDF</h1>
+      <div class="lb-brand">
+        <h1>SoloPDF</h1>
+        <button class="lb-ver" :title="t('st.g.about')" @click="emit('settings')">v{{ APP_VERSION }}</button>
+      </div>
       <div class="lb-head-actions">
         <button class="primary" @click="emit('pick')">{{ t('wc.open') }}</button>
         <button v-if="isTauri() && !phone" :disabled="busy" @click="pickFolder">{{ t('lb.addFolder') }}</button>
         <button v-if="isTauri()" @click="emit('ocrImage')">{{ t('wc.ocrImage') }}</button>
+        <button v-if="isTauri()" @click="emit('imagesToPdf')">📷 {{ t('imgpdf.btn') }}</button>
         <button v-if="items.length" @click="emit('search')">{{ t('lb.searchAll') }}</button>
         <button v-if="unindexedCount > 0 || indexing" @click="toggleBatchExtract">
           {{ indexing ? t('lb.extracting', indexing) : t('lb.extractMeta', { n: unindexedCount }) }}
@@ -417,6 +424,7 @@ const KIND_GLYPH: Record<string, string> = {
         <button @click="showSupport = true" :title="t('sup.title')">
           {{ isSupporter ? '✨ ' + t('sup.badge') : '❤️ ' + t('sup.btn') }}
         </button>
+        <button @click="emit('settings')" :title="t('tb.settings')">⚙ {{ t('st.title') }}</button>
       </div>
     </header>
 

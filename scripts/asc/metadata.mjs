@@ -25,9 +25,9 @@ const zhHans = {
   promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
-• 修复 iPad / iPhone 顶部状态栏与标签栏重叠问题:完整适配安全区(safe-area-inset),彻底避开 iPad 左上角日期时间与 iPhone 灵动岛/刘海,并优化多标签横向滚动与横屏工具栏间距
-• 修复 iOS 15.8 / iPad mini 4 打开白屏:降级构建目标兼容 Safari 15 并补齐旧版 WebKit 运行时支持
-• 千页大 PDF 性能与内存大幅优化:改为按需分段加载、消除打开时的千页后台扫页与 O(N²) 渲染瓶颈、大目录懒解析并及时回收离屏页内存`,
+• Fill & Sign 本地手写签名库:支持鼠标、触控或 Apple Pencil 手写签名并保存在本地,填表签字时单击即放或按住拖拽自由缩放,100% 矢量清晰并兼容 Markdown 笔记与扁平化导出
+• 书架直接拍照/图片转 PDF:无需先打开文件,直接在书架调用后置文档相机连续拍摄多页或一次多选多张图片,支持调整顺序与自定义 DPI,一键离线生成 PDF 并打开
+• 关于面板与版本信息:书架顶部新增版本号徽标与设置快捷入口,设置面板新增关于与支持入口`,
 };
 
 const zhHant = {
@@ -45,9 +45,9 @@ const zhHant = {
   promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
-• 修復 iPad / iPhone 頂部狀態列與分頁列重疊問題:完整適配安全區(safe-area-inset),徹底避開 iPad 左上角日期時間與 iPhone 動態島/瀏海,並優化多分頁橫向捲動與橫屏工具列間距
-• 修復 iOS 15.8 / iPad mini 4 開啟白屏:降級建置目標相容 Safari 15 並補齊舊版 WebKit 執行期支援
-• 千頁大 PDF 效能與記憶體大幅優化:改為按需分段載入、消除開啟時的千頁背景掃頁與 O(N²) 渲染瓶頸、大目錄延遲解析並即時回收離屏頁記憶體`,
+• Fill & Sign 本機手寫簽名庫:支援滑鼠、觸控或 Apple Pencil 手寫簽名並儲存在本機,填表簽字時單擊即放或按住拖曳自由縮放,100% 向量清晰並相容 Markdown 筆記與平面化匯出
+• 書架直接拍照/圖片轉 PDF:無需先開啟檔案,直接在書架呼叫後置相機連續拍攝多頁或一次多選多張圖片,支援調整順序與自訂 DPI,一鍵離線產生 PDF 並開啟
+• 關於面板與版本資訊:書架頂部新增版本號徽章與設定快捷入口,設定面板新增關於與支援入口`,
 };
 
 const enUS = {
@@ -65,9 +65,9 @@ Everything runs on your device. No data collection.`,
   promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
-• Fixed top tab bar overlapping the iPad status bar date/time and iPhone Dynamic Island/notch by adding full safe-area-inset support, horizontal tab scrolling, and landscape toolbar insets
-• Fixed iOS 15.8 / iPad mini 4 white screen on launch
-• Major speed & memory overhaul for 1000+ page PDFs: on-demand range loading, no eager full-doc background scans, faster scroll/page-turn hot paths, lazy large outlines, and offscreen page cleanup`,
+• Fill & Sign Local Signature Library: draw reusable vector signatures with mouse, touch, or Apple Pencil, save them locally, and stamp anywhere with one tap or drag-to-resize (100% vector-sharp and compatible with Markdown notes & Copy-out export)
+• Scan / Images to PDF from the Shelf: capture multi-page documents directly with your camera or pick multiple photos, reorder pages, choose DPI, and generate a PDF offline in one tap
+• About & Quick Settings: added version badge and Settings shortcut right on the bookshelf header`,
 };
 
 const ja = {
@@ -83,9 +83,9 @@ const ja = {
   promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
-• iPad の左上日時表示や iPhone のノッチ/Dynamic Island と上部タブバーが重なる問題を修正(セーフエリア対応、タブ横スクロール、横向きツールバー余白の最適化)
-• iOS 15.8 / iPad mini 4 での起動時白画面を修正
-• 1000ページ超の大容量 PDF を大幅高速化:オンデマンド分割読込、起動時の全ページ背景スキャン廃止、スクロール/ページ送り最適化、巨大目次の遅延解決、メモリ解放`,
+• Fill & Sign ローカル手書き署名ライブラリ:マウス・タッチ・Apple Pencil で手書き署名を作成してローカル保存。PDF 上でワンタップ配置やドラッグ拡縮が可能(ベクター品質のまま Markdown ノートや書き出しに対応)
+• ライブラリから直接カメラ撮影/画像を PDF 化:カメラで複数ページを連続撮影、または複数画像を選択して並び替え・DPI 指定し、オフラインで PDF を即生成
+• バージョン情報と設定ショートカット:ライブラリ上部にバージョンバッジと設定ボタンを追加`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja };
@@ -139,6 +139,6 @@ export const screenshots = {
 
 // Per-platform release plan: store version string must match the attached build's train.
 export const platforms = {
-  IOS:    { versionString: '1.3.2', buildVersion: '1.3.2' },
-  MAC_OS: { versionString: '1.12.0', buildVersion: '1.12.0' },
+  IOS:    { versionString: '1.4.0', buildVersion: '1.4.0' },
+  MAC_OS: { versionString: '1.13.0', buildVersion: '1.13.0' },
 };

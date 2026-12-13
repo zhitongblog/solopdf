@@ -17,10 +17,10 @@ import {
 import { pdfRectToView, pdfToView } from '../viewer/geometry'
 import type { PdfViewerController } from '../viewer/controller'
 
-export type DrawTool = 'pen' | 'eraser' | 'text' | 'whiteout' | 'check' | 'cross' | 'rect' | 'ellipse' | 'line' | 'arrow'
-export const DRAW_TOOLS: DrawTool[] = ['pen', 'eraser', 'text', 'whiteout', 'check', 'cross', 'rect', 'ellipse', 'line', 'arrow']
+export type DrawTool = 'pen' | 'eraser' | 'text' | 'whiteout' | 'check' | 'cross' | 'signature' | 'rect' | 'ellipse' | 'line' | 'arrow'
+export const DRAW_TOOLS: DrawTool[] = ['pen', 'eraser', 'text', 'whiteout', 'check', 'cross', 'signature', 'rect', 'ellipse', 'line', 'arrow']
 export const TOOL_GLYPH: Record<DrawTool, string> = {
-  pen: '✏︎', eraser: '⌫', text: 'T', whiteout: '▯', check: '✓', cross: '✗', rect: '▭', ellipse: '◯', line: '╱', arrow: '↗',
+  pen: '✏︎', eraser: '⌫', text: 'T', whiteout: '▯', check: '✓', cross: '✗', signature: '✍', rect: '▭', ellipse: '◯', line: '╱', arrow: '↗',
 }
 export function isDrawTool(t: string): t is DrawTool {
   return (DRAW_TOOLS as string[]).includes(t)

@@ -11,10 +11,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { TRANSLATE_LANGS, isLocalEndpoint, endpointHost } from '@solopdf/core'
 import { store } from '../store'
-import { isMobile, isTauri } from '../platform'
+import { isMobile, isTauri, openExternal } from '../platform'
 import { t, LOCALES, currentLocale } from '../i18n'
 import { nativeEngine } from '../translate'
 import { isSupporter, initSupporterState } from '../supporter'
+import {
+  APP_VERSION, REPO_URL, RELEASES_URL, ISSUES_URL,
+  isStoreBuild, checkForUpdate, type UpdateCheckResult,
+} from '../updater'
 import SupportDialog from './SupportDialog.vue'
 
 const emit = defineEmits<{ close: []; stats: [] }>()
@@ -22,6 +26,19 @@ const emit = defineEmits<{ close: []; stats: [] }>()
 const phone = computed(() => isMobile() || window.innerWidth < 700)
 const clearing = ref('')
 const showSupport = ref(false)
+const storeBuild = isStoreBuild()
+const checkingUpdate = ref(false)
+const updateResult = ref<UpdateCheckResult | null>(null)
+
+async function runUpdateCheck(): Promise<void> {
+  if (checkingUpdate.value) return
+  checkingUpdate.value = true
+  try {
+    updateResult.value = await checkForUpdate()
+  } finally {
+    checkingUpdate.value = false
+  }
+}
 
 const COLORS = ['yellow', 'green', 'blue', 'pink'] as const
 
@@ -331,7 +348,7 @@ async function clearCache(kind: 'textindex' | 'covers'): Promise<void> {
         </template>
 
         <h4>{{ t('st.g.privacy') }}</h4>
-        <div class="settings-row">
+        <div class="settings-row" v-if="!storeBuild">
           <div>
             <div class="sr-label">{{ t('st.update') }}</div>
             <div class="sr-sub">{{ t('st.updateSub') }}</div>
@@ -360,6 +377,43 @@ async function clearCache(kind: 'textindex' | 'covers'): Promise<void> {
           </div>
         </div>
         <p class="sr-sub st-note">{{ t('st.privacyNote') }}</p>
+
+        <h4>{{ t('st.g.about') }}</h4>
+        <div class="settings-row">
+          <div>
+            <div class="sr-label">SoloPDF v{{ APP_VERSION }}</div>
+            <div class="sr-sub">{{ t('st.aboutSub') }}</div>
+          </div>
+          <button v-if="!storeBuild" :disabled="checkingUpdate" @click="runUpdateCheck">
+            {{ checkingUpdate ? t('st.checkingUpdate') : t('st.checkUpdate') }}
+          </button>
+        </div>
+        <div v-if="updateResult" class="settings-row st-update-box">
+          <div class="sr-sub">
+            <template v-if="updateResult.status === 'latest'">
+              ✅ {{ t('st.upToDate', { v: updateResult.current }) }}
+            </template>
+            <template v-else-if="updateResult.status === 'update'">
+              🎉 {{ t('st.updateAvail', { v: updateResult.latest ?? '' }) }}
+            </template>
+            <template v-else>
+              ⚠️ {{ t('st.updateFail', { msg: updateResult.error ?? '' }) }}
+            </template>
+          </div>
+          <button
+            v-if="updateResult.status === 'update'"
+            class="primary"
+            @click="openExternal(updateResult.releaseUrl || RELEASES_URL)"
+          >{{ t('st.downloadUpdate') }}</button>
+        </div>
+        <div class="settings-row">
+          <div class="sr-sub">{{ t('st.linksLabel') }}</div>
+          <div class="st-cache-btns">
+            <button @click="openExternal(RELEASES_URL)">{{ t('st.changelog') }}</button>
+            <button @click="openExternal(ISSUES_URL)">{{ t('st.feedback') }}</button>
+            <button @click="openExternal(REPO_URL)">GitHub</button>
+          </div>
+        </div>
       </div>
 
       <div class="dt-footer">

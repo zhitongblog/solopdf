@@ -2059,3 +2059,99 @@ html.dark .ask-err, html.dark .ask-stop { color: #ff8a80; }
 .hl-pop .hl-explain { font-weight: 700; font-size: 11px; letter-spacing: .02em; }
 /* the Ask AI column narrows the reading area: let the toolbar wrap rather than scroll its right half (AI toggle, settings) out of reach */
 .app-main.ask-open .toolbar { flex-wrap: wrap; row-gap: 4px; }
+
+/* ── About / Version badge & Update check ── */
+.lb-brand { display: flex; align-items: baseline; gap: 8px; }
+.lb-ver {
+  font-size: 11px; font-weight: 500; color: var(--fg-dim);
+  background: var(--bg-chrome); border: 1px solid var(--border);
+  border-radius: 999px; padding: 1px 8px; line-height: 1.5;
+}
+.lb-ver:hover { color: var(--fg); border-color: var(--accent); }
+.st-update-box {
+  background: var(--accent-soft); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px !important; margin: 4px 0;
+}
+
+/* ── Fill & Sign Signature Library & Pad ── */
+.dt-sig-row { flex-wrap: wrap; max-width: min(92vw, 560px); }
+.dt-sig-chip {
+  position: relative; display: inline-flex; align-items: center;
+  background: #fff; border: 1.5px solid var(--border); border-radius: 6px;
+  padding: 2px 18px 2px 4px; cursor: pointer; height: 30px;
+}
+.dt-sig-chip.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dt-sig-svg { width: 68px; height: 24px; display: block; }
+.dt-sig-del {
+  position: absolute; top: 1px; right: 1px; width: 16px; height: 16px;
+  padding: 0; font-size: 12px; line-height: 1; color: #666; border-radius: 4px;
+}
+.dt-sig-del:hover { background: rgba(229, 57, 53, 0.14); color: #c62828; }
+.dt-sig-add {
+  font-size: 12px; padding: 3px 9px; border: 1px dashed var(--border);
+  border-radius: 6px; white-space: nowrap;
+}
+.dt-sig-add:hover { border-color: var(--accent); color: var(--accent); }
+
+.sig-modal {
+  width: min(520px, 94vw); background: var(--bg-panel); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sig-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.sig-pad-wrap {
+  position: relative; width: 100%; aspect-ratio: 460 / 190;
+  background: #fff; border: 1.5px solid var(--border); border-radius: 8px;
+  overflow: hidden; touch-action: none;
+}
+.sig-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+.sig-placeholder {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #999; font-size: 13px; pointer-events: none; user-select: none;
+}
+.sig-controls {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.sig-colors, .sig-widths { display: inline-flex; align-items: center; gap: 6px; }
+.sig-name-input { flex: 1; min-width: 120px; font-size: 12px; padding: 4px 8px; }
+
+/* ── Photos / Camera to PDF modal ── */
+.imgpdf-modal {
+  width: min(560px, 94vw); max-height: 86vh;
+  background: var(--bg-panel); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.imgpdf-body {
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; flex: 1; min-height: 0;
+}
+.imgpdf-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.imgpdf-dpi { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-dim); }
+.imgpdf-dpi input { width: 64px; text-align: center; padding: 3px 6px; }
+.imgpdf-cam {
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  background: #000; display: flex; flex-direction: column;
+}
+.imgpdf-video { width: 100%; max-height: 280px; object-fit: contain; display: block; background: #000; }
+.imgpdf-cam-bar {
+  display: flex; justify-content: center; gap: 10px; padding: 8px;
+  background: var(--bg-chrome); border-top: 1px solid var(--border);
+}
+.imgpdf-empty {
+  padding: 28px 16px; text-align: center; color: var(--fg-dim); font-size: 13px;
+  border: 1.5px dashed var(--border); border-radius: 8px;
+}
+.imgpdf-list { display: flex; flex-direction: column; gap: 6px; }
+.imgpdf-row {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+}
+.imgpdf-thumb {
+  width: 36px; height: 48px; object-fit: cover; border-radius: 4px;
+  border: 1px solid var(--border); flex-shrink: 0; background: #fff;
+}
+.imgpdf-thumb-ph {
+  display: grid; place-items: center; font-size: 16px; background: var(--bg-chrome);
+}

@@ -50,6 +50,7 @@ import SettingsPanel from './components/SettingsPanel.vue'
 import HighlightPopover from './components/HighlightPopover.vue'
 import OcrDialog from './components/OcrDialog.vue'
 import ImageOcrDialog from './components/ImageOcrDialog.vue'
+import ImagesToPdfModal from './components/ImagesToPdfModal.vue'
 import BookView from './components/BookView.vue'
 import ViewMenu from './components/ViewMenu.vue'
 import AnnotToolLayer from './components/AnnotToolLayer.vue'
@@ -127,6 +128,7 @@ const librarySearchOpen = ref(false)
 const ocrOpen = ref(false)
 const imageOcrPath = ref('')
 const imageOcrBytes = ref<{ bytes: Uint8Array; name: string } | null>(null)
+const imagesToPdfOpen = ref(false)
 const chromeReveal = ref(false) // 图书模式下临时唤出标签栏/工具栏
 const toast = ref('')
 const noTextBanner = ref(false)
@@ -1488,6 +1490,17 @@ onMounted(async () => {
     })
     const args = await invoke<string[]>('startup_files')
     for (const f of args) openOsFile(f)
+    // Optional silent update check for non-store desktop builds (opt-in via Settings)
+    if (store.settings.updateCheck) {
+      setTimeout(async () => {
+        const { isStoreBuild, checkForUpdate } = await import('./updater')
+        if (isStoreBuild()) return
+        const res = await checkForUpdate()
+        if (res.status === 'update' && res.latest) {
+          showToast(t('st.updateToast', { v: res.latest }))
+        }
+      }, 4000)
+    }
     // debug bridge polling (only when app launched with SOLOPDF_DEBUG=1)
     if (await invoke<boolean>('debug_enabled')) {
       setInterval(async () => {
@@ -1606,8 +1619,10 @@ watch(() => store.settings.sidebarOpen, () => {
           @pick="pickAndOpen"
           @open="openPath"
           @ocr-image="pickImageForOcr"
+          @images-to-pdf="imagesToPdfOpen = true"
           @search="librarySearchOpen = true"
           @ask-multi="(paths) => { multiAskPaths = paths }"
+          @settings="settingsOpen = true"
           @toast="showToast"
         />
         <!-- display:contents until two documents are side by side (pair.ts) -->
@@ -1946,6 +1961,12 @@ watch(() => store.settings.sidebarOpen, () => {
       v-if="imageOcrPath"
       :path="imageOcrPath"
       @close="imageOcrPath = ''"
+      @toast="showToast"
+    />
+    <ImagesToPdfModal
+      v-if="imagesToPdfOpen"
+      @close="imagesToPdfOpen = false"
+      @open="(p) => openPath(p)"
       @toast="showToast"
     />
     <ImageOcrDialog

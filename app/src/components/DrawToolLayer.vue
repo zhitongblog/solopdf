@@ -30,7 +30,11 @@ import {
   DRAW_TOOLS, TOOL_GLYPH, PEN_COLORS, PEN_WIDTHS, FONT_SIZES, penState, paintDrawn, cssColor,
   renderDrawnPng, eraserHit, appendStroke, dropStrokes, type DrawTool,
 } from '../annotations/drawing'
+import {
+  signatures, removeSignature, signatureSvgPath, projectSignatureToPdf, type SavedSignature,
+} from '../annotations/signatures'
 import TextBoxEditor from './TextBoxEditor.vue'
+import SignaturePadModal from './SignaturePadModal.vue'
 import { focusPairAt } from '../viewer/pair'
 
 const props = defineProps<{ tabId: number; tool: DrawTool }>()
@@ -46,6 +50,24 @@ const editor = ref<{
   page: number
   left: number; top: number; width: number; minHeight: number
 } | null>(null)
+const sigPadOpen = ref(false)
+const activeSigId = ref<string>(signatures.value[0]?.id ?? '')
+const sigWidthPt = ref<number>(140)
+const SIG_SIZES = [90, 140, 200] as const
+const activeSig = computed<SavedSignature | null>(() => {
+  return signatures.value.find((s) => s.id === activeSigId.value) ?? signatures.value[0] ?? null
+})
+watch(() => props.tool, (t) => {
+  if (t === 'signature' && !signatures.value.length) sigPadOpen.value = true
+}, { immediate: true })
+function onSigSaved(sig: SavedSignature): void {
+  activeSigId.value = sig.id
+  sigPadOpen.value = false
+}
+function deleteSig(id: string): void {
+  removeSignature(id)
+  if (activeSigId.value === id) activeSigId.value = signatures.value[0]?.id ?? ''
+}
 
 /** one pointer gesture in progress */
 interface Gesture {
@@ -144,6 +166,7 @@ function onUp(e: PointerEvent): void {
     case 'text': openEditor(done, dist); break
     case 'check': commitQuickMark(done, '✓'); break
     case 'cross': commitQuickMark(done, '✗'); break
+    case 'signature': commitSignature(done, dist); break
     default:
       if (dist >= 6) commitShape(done)
   }
@@ -168,9 +191,10 @@ function onTouch(e: TouchEvent): void {
 function draftAnnotation(gs: Gesture): Annotation | null {
   const d = previewDraw(gs)
   if (!d) return null
+  const color = props.tool === 'signature' ? (activeSig.value?.color ?? st.color) : st.color
   return {
     id: '_draft', anchor: { page: gs.page, quads: [d.quad], pre: '', post: '', draw: d.draw },
-    excerpt: '', note: '', color: st.color, kind: d.kind, createdAt: '',
+    excerpt: '', note: '', color, kind: d.kind, createdAt: '',
   }
 }
 
@@ -180,6 +204,21 @@ function previewDraw(gs: Gesture): { kind: Annotation['kind']; draw: DrawData; q
     const f = gs.type === 'pen' ? gs.pressure.map(pressureFactor) : undefined
     const draw: DrawData = { width: w, strokes: [gs.pts], ...(f ? { pressure: [f] } : {}) }
     return { kind: 'ink', draw, quad: drawBounds('ink', draw) }
+  }
+  if (props.tool === 'signature') {
+    const sig = activeSig.value
+    if (!sig || gs.pts.length < 2) return null
+    const dist = Math.hypot(gs.cx - gs.sx, gs.cy - gs.sy)
+    if (dist >= 12 && gs.pts.length >= 4) {
+      const [x1, y1, x2, y2] = gs.pts
+      const p = projectSignatureToPdf(sig, { x1, y1, x2, y2 })
+      return { kind: 'ink', draw: p.draw, quad: p.quad }
+    }
+    const [cx, cy] = gs.pts
+    const tw = sigWidthPt.value
+    const th = tw / sig.aspect
+    const p = projectSignatureToPdf(sig, { x1: cx - tw / 2, y1: cy - th / 2, x2: cx + tw / 2, y2: cy + th / 2 })
+    return { kind: 'ink', draw: p.draw, quad: p.quad }
   }
   if (gs.pts.length < 4) return null
   const [x1, y1, x2, y2] = gs.pts
@@ -302,6 +341,25 @@ function commitShape(gs: Gesture): void {
   queue = queue.then(async () => {
     const png = await renderDrawnPng(c, entry.a)
     await m.addDrawn({ anchor, kind: d.kind, color }, png)
+  }).catch(fail).finally(() => settle(entry))
+}
+
+/** Fill & Sign saved signature: click to stamp at preset size, or drag to size freely. */
+function commitSignature(gs: Gesture, _dist: number): void {
+  const sig = activeSig.value
+  if (!sig) { sigPadOpen.value = true; return }
+  const c = ctrl.value
+  const m = mgr.value
+  const d = previewDraw(gs)
+  if (!c || !m || !d) return
+  const anchor: AnchorData = { page: gs.page, quads: [d.quad], pre: '', post: '', draw: d.draw }
+  const color = sig.color
+  const entry = { page: gs.page, a: draftOf('ink', anchor, color) }
+  pending.push(entry)
+  inkId = null
+  queue = queue.then(async () => {
+    const png = await renderDrawnPng(c, entry.a)
+    await m.addDrawn({ anchor, kind: 'ink', color, note: sig.name }, png)
   }).catch(fail).finally(() => settle(entry))
 }
 
@@ -510,6 +568,12 @@ defineExpose({ penOnly })
     @cancel="editor = null"
   />
 
+  <SignaturePadModal
+    v-if="sigPadOpen"
+    @saved="onSigSaved"
+    @close="sigPadOpen = false"
+  />
+
   <div class="at-hint dt-bar" @pointerdown.stop>
     <div class="dt-row">
       <button
@@ -522,7 +586,30 @@ defineExpose({ penOnly })
       <span class="dt-sep"></span>
       <button class="dt-done" @click="emit('cancel')">{{ t('dr.done') }}</button>
     </div>
-    <div v-if="tool !== 'eraser'" class="dt-row">
+    <div v-if="tool === 'signature'" class="dt-row dt-sig-row">
+      <div
+        v-for="sig in signatures" :key="sig.id"
+        class="dt-sig-chip" :class="{ on: activeSig?.id === sig.id }"
+        :title="sig.name"
+        @click="activeSigId = sig.id"
+      >
+        <svg viewBox="0 0 72 26" class="dt-sig-svg">
+          <path :d="signatureSvgPath(sig, 72, 26, 3)" fill="none" :stroke="sig.color" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <button class="dt-sig-del" :title="t('sb.delete')" @click.stop="deleteSig(sig.id)">×</button>
+      </div>
+      <button class="dt-sig-add" @click="sigPadOpen = true">＋ {{ t('sig.add') }}</button>
+      <template v-if="activeSig">
+        <span class="dt-sep"></span>
+        <button
+          v-for="(sz, idx) in SIG_SIZES" :key="sz"
+          class="dt-size" :class="{ on: sigWidthPt === sz }"
+          :title="t('sig.size')"
+          @click="sigWidthPt = sz"
+        >{{ ['S', 'M', 'L'][idx] }}</button>
+      </template>
+    </div>
+    <div v-else-if="tool !== 'eraser'" class="dt-row">
       <button
         v-for="c in PEN_COLORS" :key="c"
         class="swatch dt-swatch" :class="{ on: st.color === c }"
