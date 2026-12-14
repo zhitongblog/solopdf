@@ -7,11 +7,17 @@
 [![Downloads](https://img.shields.io/github/downloads/zhitongblog/solopdf/total)](https://github.com/zhitongblog/solopdf/releases)
 [![GitHub stars](https://img.shields.io/github/stars/zhitongblog/solopdf?style=flat&logo=github&color=yellow)](https://github.com/zhitongblog/solopdf/stargazers)
 [![App Store](https://img.shields.io/badge/App_Store-iOS_%26_macOS-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6787712953)
+[![Google Play Beta](https://img.shields.io/badge/Google_Play-Android_Beta-34A853?logo=googleplay&logoColor=white)](https://groups.google.com/g/solomd-android-testers)
 [![Website](https://img.shields.io/badge/website-solopdf.doaipm.com-2563eb.svg)](https://solopdf.doaipm.com)
 
 🌐 **[English](README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)**
 
-[**最新版をダウンロード**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**v1.3 更新履歴**](CHANGELOG.md) · [**公式サイト**](https://solopdf.doaipm.com) · [**連携アプリ：SoloMD**](https://solomd.app)
+[**最新版をダウンロード**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**Android Beta (Google Play)**](https://groups.google.com/g/solomd-android-testers) · [**v1.4 更新履歴**](CHANGELOG.md) · [**公式サイト**](https://solopdf.doaipm.com) · [**連携アプリ：SoloMD**](https://solomd.app)
+
+> [!TIP]
+> **🤖 Android テスター募集中（Google Play クローズドテスト・2ステップ）：**
+> 1. [**① Google テストグループに参加**](https://groups.google.com/g/solomd-android-testers)（Google Play と同じアカウントで「グループに参加」をクリック）
+> 2. [**② テスターとして参加して Google Play からインストール**](https://play.google.com/apps/testing/app.solopdf) *（※先に①を完了しないと「利用できません」と表示されます）*
 
 ⭐ **SoloPDF を気に入っていただけたら、ぜひ GitHub で [Star](https://github.com/zhitongblog/solopdf) をお願いします！**（完全無料・広告ゼロ・MIT ライセンスのオープンソースプロジェクトです）
 

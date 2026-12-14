@@ -7,11 +7,17 @@
 [![Downloads](https://img.shields.io/github/downloads/zhitongblog/solopdf/total)](https://github.com/zhitongblog/solopdf/releases)
 [![GitHub stars](https://img.shields.io/github/stars/zhitongblog/solopdf?style=flat&logo=github&color=yellow)](https://github.com/zhitongblog/solopdf/stargazers)
 [![App Store](https://img.shields.io/badge/App_Store-iOS_%26_macOS-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6787712953)
+[![Google Play Beta](https://img.shields.io/badge/Google_Play-Android_Beta-34A853?logo=googleplay&logoColor=white)](https://groups.google.com/g/solomd-android-testers)
 [![Website](https://img.shields.io/badge/website-solopdf.doaipm.com-2563eb.svg)](https://solopdf.doaipm.com)
 
 🌐 **[English](README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)**
 
-[**Download Latest Release**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**What's New in v1.3**](CHANGELOG.md) · [**Website**](https://solopdf.doaipm.com) · [**Companion App: SoloMD**](https://solomd.app)
+[**Download Latest Release**](https://github.com/zhitongblog/solopdf/releases/latest) · [**App Store (macOS & iOS)**](https://apps.apple.com/app/id6787712953) · [**Android Beta (Google Play)**](https://groups.google.com/g/solomd-android-testers) · [**What's New in v1.4**](CHANGELOG.md) · [**Website**](https://solopdf.doaipm.com) · [**Companion App: SoloMD**](https://solomd.app)
+
+> [!TIP]
+> **🤖 Android Testers Needed (Google Play Closed Testing — 20 seconds, 2 steps):**
+> 1. [**Join the Google Testing Group**](https://groups.google.com/g/solomd-android-testers) (click **Join group** using the same Google account as your phone's Play Store)
+> 2. [**Opt in & Install SoloPDF on Google Play**](https://play.google.com/apps/testing/app.solopdf) *(Step 1 must be completed first, otherwise Play shows "App not available".)*
 
 ⭐ **If SoloPDF earns a place on your machine, [star it on GitHub](https://github.com/zhitongblog/solopdf)** — it is 100% free, ad-free, MIT-licensed, and stars are how other readers, researchers, and developers find it.
 
