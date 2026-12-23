@@ -221,7 +221,8 @@ export class PdfViewerController {
   private hoverRaf = 0
   private pressTimer = 0
   private pressStart: { x: number; y: number } | null = null
-  private swipe: { x: number; y: number; t: number; scrollLeft: number; interactive: boolean } | null = null
+  private downPos: { x: number; y: number; hadSel: boolean; button: number } | null = null
+  private swipe: { x: number; y: number; t: number; scrollLeft: number; interactive: boolean; hadSel: boolean } | null = null
   private pinch: { dist: number; scale: number; target: number } | null = null
   private lastTap: { x: number; y: number; t: number } | null = null
   private suppressClick = false
@@ -258,6 +259,7 @@ export class PdfViewerController {
     scroll.addEventListener('pointerup', this.onPointerEnd)
     scroll.addEventListener('pointercancel', this.onPointerEnd)
     scroll.addEventListener('contextmenu', this.onContextMenu)
+    scroll.addEventListener('wheel', this.onWheel, { passive: false })
     scroll.addEventListener('touchstart', this.onTouchStart, { passive: true })
     scroll.addEventListener('touchmove', this.onTouchMove, { passive: true })
     scroll.addEventListener('touchend', this.onTouchEnd, { passive: true })
@@ -1354,10 +1356,42 @@ export class PdfViewerController {
     }, 30)
   }
 
+  private onWheel = (e: WheelEvent): void => {
+    // Ctrl/Cmd + mouse wheel (and trackpad pinch, which arrives as ctrl+wheel) zooms smoothly at the cursor
+    if (!e.ctrlKey && !e.metaKey) return
+    e.preventDefault()
+    const raw = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 240 : e.deltaY
+    if (!raw) return
+    const dy = Math.max(-240, Math.min(240, raw))
+    const factor = Math.exp(-dy * 0.0018)
+    const oldScale = this.scale
+    const nextScale = Math.min(Math.max(oldScale * factor, 0.1), 8)
+    if (Math.abs(nextScale - oldScale) < 1e-4) return
+    const ratio = nextScale / oldScale
+    const areaRect = this.area.getBoundingClientRect()
+    const ox = e.clientX - areaRect.left
+    const oy = e.clientY - areaRect.top
+    this.fitMode = 'manual'
+    this.scale = nextScale
+    this.relayout()
+    this.invalidateRendered()
+    const newAreaRect = this.area.getBoundingClientRect()
+    this.scroll.scrollLeft += (newAreaRect.left + ox * ratio) - e.clientX
+    this.scroll.scrollTop += (newAreaRect.top + oy * ratio) - e.clientY
+    clearTimeout(this.zoomDebounce)
+    this.zoomDebounce = window.setTimeout(() => this.update(), 180)
+  }
+
   private onPointerDown = (e: PointerEvent): void => {
     this.pointerType = e.pointerType
     this.suppressClick = false
-    if (e.pointerType === 'mouse') { this.clearHover(); return }
+    if (e.pointerType === 'mouse') {
+      this.clearHover()
+      const sel = window.getSelection()
+      this.downPos = { x: e.clientX, y: e.clientY, hadSel: !!(sel && !sel.isCollapsed), button: e.button }
+      return
+    }
+    this.downPos = null
     const el = (e.target as HTMLElement).closest?.('.pv-link') as HTMLElement | null
     if (!el) return
     this.pressStart = { x: e.clientX, y: e.clientY }
@@ -1375,6 +1409,23 @@ export class PdfViewerController {
     this.pressStart = null
   }
 
+  private canTapTurn(target: EventTarget | null): boolean {
+    if (this.scrollMode !== 'paged') return false
+    if (this.scroll.classList.contains('pv-drawing')) return false
+    if (isInteractiveTarget(target)) return false
+    if (this.scroll.scrollWidth > this.scroll.clientWidth + 2) return false
+    return true
+  }
+
+  private tapTurnDirection(clientX: number): -1 | 1 | 0 {
+    const rect = this.scroll.getBoundingClientRect()
+    if (rect.width <= 0) return 0
+    const rel = (clientX - rect.left) / rect.width
+    if (rel >= 0 && rel < 0.28) return -1
+    if (rel > 0.72 && rel <= 1) return 1
+    return 0
+  }
+
   private onTouchStart = (e: TouchEvent): void => {
     if (e.touches.length === 2) {
       this.swipe = null
@@ -1389,13 +1440,16 @@ export class PdfViewerController {
       this.swipe = null
       return
     }
-    const el = e.target as HTMLElement | null
-    const tag = el?.tagName
-    const interactive =
-      tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' ||
-      !!el?.closest?.('.pv-link, .pv-attach, .pv-draw-hit, .pv-textbox')
+    const sel = window.getSelection()
     const t = e.touches[0]
-    this.swipe = { x: t.clientX, y: t.clientY, t: performance.now(), scrollLeft: this.scroll.scrollLeft, interactive }
+    this.swipe = {
+      x: t.clientX,
+      y: t.clientY,
+      t: performance.now(),
+      scrollLeft: this.scroll.scrollLeft,
+      interactive: isInteractiveTarget(e.target),
+      hadSel: !!(sel && !sel.isCollapsed),
+    }
   }
 
   private onTouchMove = (e: TouchEvent): void => {
@@ -1448,8 +1502,16 @@ export class PdfViewerController {
     const dy = t.clientY - s.y
     if (window.getSelection()?.toString()) return
 
-    // double-tap to toggle zoom between fit-width and 1.65×
+    // Kindle-style tap edge to turn page in paged mode, or double-tap to toggle zoom
     if (!s.interactive && dt < 280 && Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      if (!s.hadSel && !this.suppressClick && this.canTapTurn(e.target)) {
+        const dir = this.tapTurnDirection(t.clientX)
+        if (dir && !this.refHitAt(e.target, t.clientX, t.clientY)) {
+          this.lastTap = null
+          this.turnPage(dir)
+          return
+        }
+      }
       if (this.lastTap && now - this.lastTap.t < 320 && Math.hypot(t.clientX - this.lastTap.x, t.clientY - this.lastTap.y) < 32) {
         this.lastTap = null
         if (this.fitMode === 'width') this.setZoom(this.scale * 1.65)
@@ -1498,8 +1560,17 @@ export class PdfViewerController {
       return
     }
     // touch has no hover: a tap on a smart reference opens its preview
-    if (this.pointerType === 'mouse') return
     const sel = window.getSelection()
+    if (this.pointerType === 'mouse') {
+      const down = this.downPos
+      this.downPos = null
+      if (!down || down.button !== 0 || down.hadSel || (sel && !sel.isCollapsed)) return
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return
+      if (!this.canTapTurn(e.target)) return
+      const dir = this.tapTurnDirection(e.clientX)
+      if (dir && !this.refHitAt(e.target, e.clientX, e.clientY)) this.turnPage(dir)
+      return
+    }
     if (sel && !sel.isCollapsed) return
     const found = this.refHitAt(e.target, e.clientX, e.clientY)
     if (found) void this.previewRef(found.hit, found.page, true)
@@ -2151,6 +2222,7 @@ export class PdfViewerController {
     this.scroll.removeEventListener('pointerup', this.onPointerEnd)
     this.scroll.removeEventListener('pointercancel', this.onPointerEnd)
     this.scroll.removeEventListener('contextmenu', this.onContextMenu)
+    this.scroll.removeEventListener('wheel', this.onWheel)
     this.scroll.removeEventListener('touchstart', this.onTouchStart)
     this.scroll.removeEventListener('touchmove', this.onTouchMove)
     this.scroll.removeEventListener('touchend', this.onTouchEnd)
@@ -2175,6 +2247,14 @@ function boxOf(page: PDFPageProxy): PageBox {
     h: Math.abs(y1 - y0),
     rotate: normRotation(page.rotate ?? 0),
   }
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  if (!el) return false
+  const tag = el.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return true
+  return !!el.closest?.('.pv-link, .pv-attach, .pv-draw-hit, .pv-textbox, .annotationLayer button, .annotationLayer input, .annotationLayer select, .annotationLayer textarea, .annotationLayer a')
 }
 
 function closestPage(node: Node): HTMLElement | null {
