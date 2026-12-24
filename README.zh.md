@@ -213,3 +213,7 @@ pnpm tauri dev                                               # 启动桌面开�
 ## License
 
 [MIT](LICENSE)
+
+---
+
+同作者免费 AI 工具：[AI 包月 vs 按量 API 成本计算器](https://doaipm.com/zh/tools/ai-cost/?utm_source=solopdf_readme_zh) · [「说清楚」需求简报生成器](https://doaipm.com/zh/tools/brief/?utm_source=solopdf_readme_zh) · [全部 17 款本地优先产品](https://doaipm.com/zh/products/?utm_source=solopdf_readme_zh)

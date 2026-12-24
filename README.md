@@ -202,3 +202,7 @@ Third-party notices: [NOTICE.md](NOTICE.md).
 ## License
 
 [MIT](LICENSE)
+
+---
+
+More free tools by the same maker: [AI Subscription vs API Cost Calculator](https://doaipm.com/zh/tools/ai-cost/?utm_source=solopdf_readme) · [AI Product Brief Generator](https://doaipm.com/zh/tools/brief/?utm_source=solopdf_readme) · [17 Local-First Apps](https://doaipm.com/zh/products/?utm_source=solopdf_readme)
