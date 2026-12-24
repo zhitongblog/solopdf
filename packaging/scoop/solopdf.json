@@ -1,16 +1,16 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Free, ad-free, local-first PDF reader & offline document toolkit — highlights become companion Markdown notes (.annotations.md).",
   "homepage": "https://solopdf.doaipm.com",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/zhitongblog/solopdf/releases/download/v1.4.0/SoloPDF_1.4.0_x64-setup.exe#/dl.7z",
-      "hash": "1194f5d220a855359c8e8ba8075c59e720e9e070c697ca3934fb30df798a16f5"
+      "url": "https://github.com/zhitongblog/solopdf/releases/download/v1.4.1/SoloPDF_1.4.1_x64-setup.exe#/dl.7z",
+      "hash": "0a786f12c067728acd8d9459ef79cf31bceab3fe37bf2d3748adae3e1079dd42"
     },
     "arm64": {
-      "url": "https://github.com/zhitongblog/solopdf/releases/download/v1.4.0/SoloPDF_1.4.0_arm64-setup.exe#/dl.7z",
-      "hash": "9088f340f711311e785e9418792701626514e98d092abe0e47d9e05b63c92af7"
+      "url": "https://github.com/zhitongblog/solopdf/releases/download/v1.4.1/SoloPDF_1.4.1_arm64-setup.exe#/dl.7z",
+      "hash": "dea4354786c379fc550d6d96a0a74d5c80a3a84930701ad2e44824870c8a6e0b"
     }
   },
   "pre_install": "Remove-Item \"$dir\\`$PLUGINSDIR\", \"$dir\\uninstall.exe*\" -Force -Recurse -ErrorAction SilentlyContinue",
