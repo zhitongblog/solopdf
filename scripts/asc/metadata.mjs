@@ -25,9 +25,8 @@ const zhHans = {
   promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
-• Fill & Sign 本地手写签名库:支持鼠标、触控或 Apple Pencil 手写签名并保存在本地,填表签字时单击即放或按住拖拽自由缩放,100% 矢量清晰并兼容 Markdown 笔记与扁平化导出
-• 书架直接拍照/图片转 PDF:无需先打开文件,直接在书架调用后置文档相机连续拍摄多页或一次多选多张图片,支持调整顺序与自定义 DPI,一键离线生成 PDF 并打开
-• 关于面板与版本信息:书架顶部新增版本号徽标与设置快捷入口,设置面板新增关于与支持入口`,
+• Ctrl/Cmd + 滚轮平滑缩放:在 PDF 主视口按住 Ctrl / Cmd 滚动滚轮(同时兼容触控板双指捏合)即可平滑缩放,并以鼠标指针位置为锚点修正偏移,阅读焦点不跳动
+• 单页模式类似 Kindle 点击翻页:点击/轻点视口左侧 28% 翻上一页、右侧 28% 翻下一页,自动避让文本选择、链接、表单、绘图模式与放大平移`,
 };
 
 const zhHant = {
@@ -45,9 +44,8 @@ const zhHant = {
   promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
-• Fill & Sign 本機手寫簽名庫:支援滑鼠、觸控或 Apple Pencil 手寫簽名並儲存在本機,填表簽字時單擊即放或按住拖曳自由縮放,100% 向量清晰並相容 Markdown 筆記與平面化匯出
-• 書架直接拍照/圖片轉 PDF:無需先開啟檔案,直接在書架呼叫後置相機連續拍攝多頁或一次多選多張圖片,支援調整順序與自訂 DPI,一鍵離線產生 PDF 並開啟
-• 關於面板與版本資訊:書架頂部新增版本號徽章與設定快捷入口,設定面板新增關於與支援入口`,
+• Ctrl/Cmd + 滾輪平滑縮放:在 PDF 主視窗按住 Ctrl / Cmd 滾動滾輪(同時相容觸控板雙指捏合)即可平滑縮放,並以滑鼠游標位置為錨點修正偏移,閱讀焦點不跳動
+• 單頁模式類似 Kindle 點擊翻頁:點擊/輕點視窗左側 28% 翻上一頁、右側 28% 翻下一頁,自動避讓文字選取、連結、表單、繪圖模式與放大平移`,
 };
 
 const enUS = {
@@ -65,9 +63,8 @@ Everything runs on your device. No data collection.`,
   promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
-• Fill & Sign Local Signature Library: draw reusable vector signatures with mouse, touch, or Apple Pencil, save them locally, and stamp anywhere with one tap or drag-to-resize (100% vector-sharp and compatible with Markdown notes & Copy-out export)
-• Scan / Images to PDF from the Shelf: capture multi-page documents directly with your camera or pick multiple photos, reorder pages, choose DPI, and generate a PDF offline in one tap
-• About & Quick Settings: added version badge and Settings shortcut right on the bookshelf header`,
+• Ctrl/Cmd + Scroll Wheel Zoom: zoom smoothly (0.1x–8x) with Ctrl/Cmd + wheel or trackpad pinch, anchored at the cursor so your reading position stays steady
+• Kindle-Style Tap Page Turn: in paged mode, tap or click the left 28% to go back or right 28% to advance, automatically avoiding text selection, links, forms, drawing mode, and zoomed panning`,
 };
 
 const ja = {
@@ -83,9 +80,8 @@ const ja = {
   promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
-• Fill & Sign ローカル手書き署名ライブラリ:マウス・タッチ・Apple Pencil で手書き署名を作成してローカル保存。PDF 上でワンタップ配置やドラッグ拡縮が可能(ベクター品質のまま Markdown ノートや書き出しに対応)
-• ライブラリから直接カメラ撮影/画像を PDF 化:カメラで複数ページを連続撮影、または複数画像を選択して並び替え・DPI 指定し、オフラインで PDF を即生成
-• バージョン情報と設定ショートカット:ライブラリ上部にバージョンバッジと設定ボタンを追加`,
+• Ctrl/Cmd + ホイール拡大縮小:Ctrl/Cmd + スクロール(トラックパッドのピンチにも対応)でカーソル位置を基準に滑らかに拡大縮小
+• Kindle 風タップページ送り:単ページモードで画面左 28% をタップ/クリックして前のページへ、右 28% で次のページへ移動(テキスト選択・リンク・フォーム・描画モード時は誤動作を防止)`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja };
@@ -139,6 +135,6 @@ export const screenshots = {
 
 // Per-platform release plan: store version string must match the attached build's train.
 export const platforms = {
-  IOS:    { versionString: '1.4.0', buildVersion: '1.4.0' },
-  MAC_OS: { versionString: '1.13.0', buildVersion: '1.13.0' },
+  IOS:    { versionString: '1.4.1', buildVersion: '1.4.1' },
+  MAC_OS: { versionString: '1.13.1', buildVersion: '1.13.1' },
 };
