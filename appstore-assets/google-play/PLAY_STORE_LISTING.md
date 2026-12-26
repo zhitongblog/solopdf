@@ -1,24 +1,27 @@
-# SoloPDF v1.4.1 — Google Play Console 提审清单与商店文案
+# SoloPDF v1.4.2 — Google Play Console 提审清单与商店文案
 
 ## 1. 上传软件包（App Bundle）
 - **Application ID**: `app.solopdf`
-- **AAB 路径**: `dist-android/SoloPDF_1.4.1.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
-- **通用 APK 路径**: `dist-android/SoloPDF_1.4.1_universal.apk`
+- **AAB 路径**: `dist-android/SoloPDF_1.4.2.aab`（满足 Android 15+ 要求的 16 KB ELF 页面对齐 `-Wl,-z,max-page-size=16384`，并已升级 Google Play Billing Client `8.0.0`）
+- **通用 APK 路径**: `dist-android/SoloPDF_1.4.2_universal.apk`
 
-## 2. 版本更新说明（What's New in v1.4.1，≤500 字符）
+## 2. 版本更新说明（What's New in v1.4.2，≤500 字符）
 
 ### 简体中文 (`zh-CN`)
 ```text
-SoloPDF v1.4.1 更新：
-• 单页模式类似 Kindle 点击翻页：轻点视口左侧 28% 翻上一页、右侧 28% 翻下一页，自动避让文本选择、链接、表单、绘图模式与放大平移，同时保留中间区域双击缩放与左右滑动翻页
-• Ctrl/Cmd + 滚轮平滑缩放（外接鼠标/触控板）：以指针位置为锚点平滑缩放，阅读焦点不跳动
+SoloPDF v1.4.2 更新：
+• 全部功能永久免费、无广告：应用内购买仅为自愿赞助打赏，不是必须的，不付费不影响任何功能
+• Kindle 风格底部阅读进度条：PDF 底部新增纤细可点击进度条，点击任意位置按比例快速跳页
+• 单页模式类似 Kindle 点击翻页：轻点左侧 28% 上一页、右侧 28% 下一页，自动避让选区/链接/表单/绘图
+• Ctrl/Cmd + 滚轮平滑缩放（外接鼠标/触控板），以指针位置为锚点不跳动
 ```
 
 ### English (`en-US`)
 ```text
-What's New in SoloPDF v1.4.1:
-• Kindle-Style Tap Page Turn: in paged mode, tap the left 28% to go back or right 28% to advance, automatically avoiding text selection, links, forms, drawing mode, and zoomed panning while preserving center double-tap zoom and swipe
-• Ctrl/Cmd + Scroll Wheel Zoom: smooth cursor-anchored zoom for external mice and trackpads
+What's New in SoloPDF v1.4.2:
+• 100% Free & Ad-Free Forever: all in-app purchases are purely optional tips/sponsorships—not required, and no features are ever locked
+• Kindle-Style Reading Progress Bar: slim, clickable bar at the bottom lets you jump proportionally with one tap
+• Kindle-Style Tap Page Turn & Ctrl/Cmd + Scroll Wheel Zoom for smooth, focused reading
 ```
 
 ## 3. 图形素材（位于 `appstore-assets/google-play/`）
@@ -47,7 +50,7 @@ What's New in SoloPDF v1.4.1:
 ### 简体中文 (`zh-CN`)
 - **应用名称（≤30 字符）**：`SoloPDF - 本地 PDF 阅读与批注`
 - **简短描述（≤80 字符）**：
-  `免费无广告的本地 PDF 阅读器与全离线工具箱——你在 PDF 里划的高亮自动保存为 Markdown 笔记。`
+  `永久免费无广告的本地 PDF 阅读器与批注工具——高亮变 Markdown 笔记，签名填表拍照扫描全离线，内购仅自愿赞助。`
 - **完整描述（≤4000 字符）**：
 ```text
 SoloPDF 是一款干净、快速、完全本地运行的跨平台 PDF 阅读器与全离线文档工具箱 —— 零广告、无需注册账号、不上传任何文档数据。
