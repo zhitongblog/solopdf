@@ -8,6 +8,9 @@
 #import <Foundation/Foundation.h>
 #import <StoreKit/StoreKit.h>
 #import <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#import <UIKit/UIKit.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -452,6 +455,35 @@ int solopdf_iap_delegate_responds_check(void) {
         BOOL r4 = [del respondsToSelector:@selector(paymentQueueRestoreCompletedTransactionsFinished:)];
         return (r1 && r2 && r3 && r4) ? 1 : 0;
     }
+}
+
+void solopdf_request_review(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        Class cls = NSClassFromString(@"SKStoreReviewController");
+        if (!cls) return;
+#if TARGET_OS_IPHONE
+        SEL sceneSel = @selector(requestReviewInScene:);
+        if ([cls respondsToSelector:sceneSel]) {
+            UIApplication *app = [UIApplication sharedApplication];
+            UIWindowScene *activeScene = nil;
+            for (UIScene *s in app.connectedScenes) {
+                if (s.activationState == UISceneActivationStateForegroundActive &&
+                    [s isKindOfClass:[UIWindowScene class]]) {
+                    activeScene = (UIWindowScene *)s;
+                    break;
+                }
+            }
+            if (activeScene) {
+                ((void (*)(id, SEL, id))[cls methodForSelector:sceneSel])(cls, sceneSel, activeScene);
+                return;
+            }
+        }
+#endif
+        SEL oldSel = @selector(requestReview);
+        if ([cls respondsToSelector:oldSel]) {
+            ((void (*)(id, SEL))[cls methodForSelector:oldSel])(cls, oldSel);
+        }
+    });
 }
 
 void solopdf_iap_free(char *p) {

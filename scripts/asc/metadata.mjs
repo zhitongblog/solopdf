@@ -8,6 +8,8 @@ export const appInfoLocalizations = {
   'zh-Hant': { name: 'SoloPDF - PDF閱讀器與批註編輯', subtitle: '簽名填表·拍照掃描·電子書·Markdown筆記', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
   'en-US':   { name: 'SoloPDF: PDF Reader & Editor', subtitle: 'Sign, Scan, Annotate & Notes', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
   'ja':      { name: 'SoloPDF - PDFリーダー・注釈・編集', subtitle: '署名・スキャン・電子書籍・Markdownノート', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
+  // Cross-localization bonus: US App Store indexes es-MX keywords alongside en-US
+  'es-MX':   { name: 'SoloPDF: Lector y Editor PDF', subtitle: 'Firmar, Escanear, Anotar Notas', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
 };
 
 const zhHans = {
@@ -84,7 +86,7 @@ const ja = {
 • Kindle 風タップページ送り:単ページモードで画面左 28% をタップ/クリックして前のページへ、右 28% で次のページへ移動(テキスト選択・リンク・フォーム・描画モード時は誤動作を防止)`,
 };
 
-export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja };
+export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja, 'es-MX': { ...enUS, keywords: 'gratis,sin,anuncios,documentos,libros,subrayar,escaner,unir,dividir,comprimir,ocr,texto,epub,comic' } };
 
 export const appFields = {
   primaryCategory: 'PRODUCTIVITY',

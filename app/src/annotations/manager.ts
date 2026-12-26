@@ -23,6 +23,7 @@ import type { SidecarEdit, PdfAnnot } from '@solopdf/core'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { Annotation, AnnotationKind, Quad, SidecarMeta, SidecarLabels } from '@solopdf/core'
 import { platform } from '../platform'
+import { recordPositiveAction } from '../review'
 import { t } from '../i18n'
 import type { SelectionInfo, PdfViewerController } from '../viewer/controller'
 import { scanForImport } from './importer'
@@ -173,6 +174,7 @@ export class AnnotationManager {
     await this.write(upsertAnnotation(this.text, a, this.pdfPath, this.meta, labels()))
     this.annotations = parse(this.text).annotations
     this.onChange(this.annotations)
+    recordPositiveAction()
     return a
   }
 
@@ -227,6 +229,7 @@ export class AnnotationManager {
     await this.write(upsertAnnotation(this.text, a, this.pdfPath, this.meta, labels()))
     this.annotations = parse(this.text).annotations
     this.onChange(this.annotations)
+    recordPositiveAction()
     return a
   }
 
@@ -258,6 +261,7 @@ export class AnnotationManager {
     await this.write(upsertAnnotation(this.text, a, this.pdfPath, this.meta, labels()))
     this.annotations = parse(this.text).annotations
     this.onChange(this.annotations)
+    recordPositiveAction()
     return a
   }
 
@@ -289,6 +293,7 @@ export class AnnotationManager {
     await this.write(upsertAnnotation(this.text, a, this.pdfPath, this.meta, labels()))
     this.annotations = parse(this.text).annotations
     this.onChange(this.annotations)
+    recordPositiveAction()
     return a
   }
 

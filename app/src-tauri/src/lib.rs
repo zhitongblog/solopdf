@@ -2220,6 +2220,7 @@ pub fn run() {
             iap::iap_fetch_products,
             iap::iap_purchase,
             iap::iap_restore,
+            iap::request_app_review,
             define_word,
             translate_text,
             translate_prepare,

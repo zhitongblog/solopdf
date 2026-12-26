@@ -279,6 +279,22 @@ input:focus { border-color: var(--accent); }
 
 /* ── viewer ── */
 .pv-scroll { flex: 1; overflow: auto; position: relative; }
+.pv-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+  cursor: pointer; z-index: 25; display: flex; align-items: flex-end;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pv-progress::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px);
+  height: 2.5px; background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.pv-progress-fill {
+  position: relative; height: 2.5px; background: var(--accent);
+  opacity: 0.72; transition: width 0.16s ease, height 0.12s ease, opacity 0.12s ease;
+  pointer-events: none;
+}
+.pv-progress:hover::before,
+.pv-progress:hover .pv-progress-fill { height: 4px; opacity: 1; }
 .pv-canvas-area { position: relative; margin: 12px auto; }
 /* .pv-page is the CROP WINDOW: it clips, and .pv-page-inner (the full
    rotated page, where every layer lives) is offset negatively inside it. */

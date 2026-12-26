@@ -710,6 +710,18 @@ function navTab(): TabState | undefined {
   const tab = store.activeTab
   return tab && tab.kind === 'pdf' && !tab.bookMode && controllers.has(tab.id) ? tab : undefined
 }
+function onProgressClick(e: MouseEvent): void {
+  const tab = store.activeTab
+  if (!tab || tab.kind !== 'pdf' || tab.numPages <= 1) return
+  const ctrl = controllers.get(tab.id)
+  if (!ctrl) return
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  if (rect.width <= 0) return
+  const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
+  const page = Math.max(1, Math.min(tab.numPages, Math.round(1 + ratio * (tab.numPages - 1))))
+  ctrl.scrollToPage(page)
+}
+
 function navBack(): void { const tab = navTab(); if (tab) goBack(tab.id) }
 function navForward(): void { const tab = navTab(); if (tab) goForward(tab.id) }
 /** mouse buttons 4/5 (back/forward) — and keep the webview from navigating */
@@ -1733,6 +1745,21 @@ watch(() => store.settings.sidebarOpen, () => {
           <button v-if="isTauri()" class="banner-ocr-btn" @click="ocrOpen = true">{{ t('app.ocrBanner') }}</button>
         </div>
         <SearchBar v-if="searchOpen && store.activeTab" @close="searchOpen = false" @toast="showToast" />
+        <div
+          v-if="store.activeTab && store.activeTab.kind === 'pdf' && !store.activeTab.bookMode && store.activeTab.numPages > 1"
+          class="pv-progress"
+          role="progressbar"
+          :aria-valuemin="1"
+          :aria-valuemax="store.activeTab.numPages"
+          :aria-valuenow="store.activeTab.currentPage"
+          :title="`${store.activeTab.currentPage} / ${store.activeTab.numPages} (${Math.round((store.activeTab.currentPage / store.activeTab.numPages) * 100)}%)`"
+          @click="onProgressClick"
+        >
+          <div
+            class="pv-progress-fill"
+            :style="{ width: `${Math.min(100, Math.max(0, (store.activeTab.currentPage / store.activeTab.numPages) * 100))}%` }"
+          ></div>
+        </div>
         <button
           v-if="pillShown && activeNav?.back && navTab()"
           class="nav-pill"

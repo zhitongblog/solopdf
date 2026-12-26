@@ -65,6 +65,7 @@ pub mod apple {
         fn solopdf_iap_fetch_products_sync(ids_json: *const c_char) -> *mut c_char;
         fn solopdf_iap_purchase_sync(product_id: *const c_char) -> *mut c_char;
         fn solopdf_iap_restore_sync() -> *mut c_char;
+        fn solopdf_request_review();
         #[cfg(test)]
         fn solopdf_iap_delegate_responds_check() -> c_int;
         fn solopdf_iap_free(p: *mut c_char);
@@ -128,6 +129,10 @@ pub mod apple {
         })
         .await
         .map_err(|e| e.to_string())?
+    }
+
+    pub fn request_review() {
+        unsafe { solopdf_request_review() }
     }
 
     pub async fn restore() -> Result<Vec<String>, String> {
@@ -284,6 +289,10 @@ mod android {
         .map_err(|e| e.to_string())?
     }
 
+    pub fn request_review() {
+        unsafe { solopdf_request_review() }
+    }
+
     pub async fn restore() -> Result<Vec<String>, String> {
         tauri::async_runtime::spawn_blocking(move || {
             let _ = call_static_str("iapStartRestore", None)?;
@@ -378,6 +387,12 @@ pub async fn iap_purchase(
         let _ = product_id;
         Err("In-App Purchase is only available on macOS, iOS, and Android.".to_string())
     }
+}
+
+#[tauri::command]
+pub fn request_app_review() {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    apple::request_review();
 }
 
 #[tauri::command]
