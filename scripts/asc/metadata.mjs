@@ -24,9 +24,10 @@ const zhHans = {
 
 所有处理都在你的设备上完成,不收集任何数据。`,
   keywords: '看书,免费,无广告,本地,离线,epub,漫画,合并,拆分,压缩,ocr,文字识别,转换,转图片,翻译,朗读,高亮,论文,学术,学习,工具,文件,文档,书架,表单,水印,脱敏,对比,公章,闪卡,图书',
-  promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
+  promotionalText: '所有功能永久免费、无广告！应用内购买仅为自愿赞助打赏，不付费不影响任何功能。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
+• 全部功能永久免费、无广告:应用内购买仅为自愿赞助打赏，不是必须的，不付费不影响任何功能
 • Kindle 风格底部阅读进度条:PDF 底部新增纤细可点击进度条,悬停查看页码与百分比,点击任意位置按比例跳页
 • 体验与稳定性优化:改进 iOS/iPadOS 底部安全区适配与整体流畅度`,
 };
@@ -43,9 +44,10 @@ const zhHant = {
 
 所有處理都在你的裝置上完成,不收集任何資料。`,
   keywords: '看書,免費,無廣告,本地,離線,epub,漫畫,合併,拆分,壓縮,ocr,文字辨識,轉換,轉圖片,翻譯,朗讀,螢光筆,論文,學術,學習,工具,檔案,文件,書架,表單,浮水印,脫敏,對比,閃卡,圖書',
-  promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
+  promotionalText: '所有功能永久免費、無廣告！App 內購買僅為自願贊助打賞，不付費不影響任何功能。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
+• 全部功能永久免費、無廣告:App 內購買僅為自願贊助打賞，不是必須的，不付費不影響任何功能
 • Kindle 風格底部閱讀進度條:PDF 底部新增纖細可點擊進度條,懸停查看頁碼與百分比,點擊任意位置按比例跳頁
 • 體驗與穩定性優化:改進 iOS/iPadOS 底部安全區適配與整體流暢度`,
 };
@@ -62,9 +64,10 @@ const enUS = {
 
 Everything runs on your device. No data collection.`,
   keywords: 'free,offline,epub,ebook,comic,merge,split,compress,ocr,form,fill,highlight,translate,markup,zotero',
-  promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
+  promotionalText: '100% free & ad-free forever! In-app purchases are optional tips only—no features are ever locked.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
+• 100% Free & Ad-Free Forever: all in-app purchases are purely optional tips/sponsorships—not required, and no features are ever locked
 • Kindle-Style Reading Progress Bar: a slim, clickable progress bar at the bottom of your PDF shows your position and lets you jump proportionally with one tap
 • Polish & Stability: refined iOS/iPadOS safe-area handling and reading smoothness`,
 };
@@ -79,9 +82,10 @@ const ja = {
 • スタンプと計測:8種類の多言語ベクタースタンプと日付・署名入り動的スタンプ、縮尺校正対応の距離・周囲長・面積計測ツールを搭載。
 • 開発者へのサポート(任意):すべての機能は永久に 100% 無料です。3段階の買い切り型チップ(自動更新なし)で「サポーター」バッジを点灯できます。`,
   keywords: '無料,広告なし,オフライン,結合,分割,圧縮,ocr,文字認識,翻訳,読み上げ,ハイライト,論文,漫画,epub,フォーム,透かし,比較,暗記,変換,ツール,本棚,書類,閲覧,しおり,印鑑,図面',
-  promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
+  promotionalText: '全機能ずっと無料・広告なし！アプリ内課金は任意の応援チップのみで、全機能が制限なく使えます。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
+• 全機能ずっと無料・広告なし:アプリ内課金は任意の応援・スポンサーシップのみで必須ではなく、機能制限は一切ありません
 • Kindle 風の読書進捗バー:PDF 下部にスリムな進捗バーを追加。タップ/クリックで任意の位置へ割合ジャンプ可能
 • 安定性と表示の改善:iOS/iPadOS のセーフエリア対応と快適さを向上`,
 };
