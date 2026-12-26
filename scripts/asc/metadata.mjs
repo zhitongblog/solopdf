@@ -27,8 +27,8 @@ const zhHans = {
   promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
-• Ctrl/Cmd + 滚轮平滑缩放:在 PDF 主视口按住 Ctrl / Cmd 滚动滚轮(同时兼容触控板双指捏合)即可平滑缩放,并以鼠标指针位置为锚点修正偏移,阅读焦点不跳动
-• 单页模式类似 Kindle 点击翻页:点击/轻点视口左侧 28% 翻上一页、右侧 28% 翻下一页,自动避让文本选择、链接、表单、绘图模式与放大平移`,
+• Kindle 风格底部阅读进度条:PDF 底部新增纤细可点击进度条,悬停查看页码与百分比,点击任意位置按比例跳页
+• 体验与稳定性优化:改进 iOS/iPadOS 底部安全区适配与整体流畅度`,
 };
 
 const zhHant = {
@@ -46,8 +46,8 @@ const zhHant = {
   promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
-• Ctrl/Cmd + 滾輪平滑縮放:在 PDF 主視窗按住 Ctrl / Cmd 滾動滾輪(同時相容觸控板雙指捏合)即可平滑縮放,並以滑鼠游標位置為錨點修正偏移,閱讀焦點不跳動
-• 單頁模式類似 Kindle 點擊翻頁:點擊/輕點視窗左側 28% 翻上一頁、右側 28% 翻下一頁,自動避讓文字選取、連結、表單、繪圖模式與放大平移`,
+• Kindle 風格底部閱讀進度條:PDF 底部新增纖細可點擊進度條,懸停查看頁碼與百分比,點擊任意位置按比例跳頁
+• 體驗與穩定性優化:改進 iOS/iPadOS 底部安全區適配與整體流暢度`,
 };
 
 const enUS = {
@@ -65,8 +65,8 @@ Everything runs on your device. No data collection.`,
   promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
-• Ctrl/Cmd + Scroll Wheel Zoom: zoom smoothly (0.1x–8x) with Ctrl/Cmd + wheel or trackpad pinch, anchored at the cursor so your reading position stays steady
-• Kindle-Style Tap Page Turn: in paged mode, tap or click the left 28% to go back or right 28% to advance, automatically avoiding text selection, links, forms, drawing mode, and zoomed panning`,
+• Kindle-Style Reading Progress Bar: a slim, clickable progress bar at the bottom of your PDF shows your position and lets you jump proportionally with one tap
+• Polish & Stability: refined iOS/iPadOS safe-area handling and reading smoothness`,
 };
 
 const ja = {
@@ -82,8 +82,8 @@ const ja = {
   promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
-• Ctrl/Cmd + ホイール拡大縮小:Ctrl/Cmd + スクロール(トラックパッドのピンチにも対応)でカーソル位置を基準に滑らかに拡大縮小
-• Kindle 風タップページ送り:単ページモードで画面左 28% をタップ/クリックして前のページへ、右 28% で次のページへ移動(テキスト選択・リンク・フォーム・描画モード時は誤動作を防止)`,
+• Kindle 風の読書進捗バー:PDF 下部にスリムな進捗バーを追加。タップ/クリックで任意の位置へ割合ジャンプ可能
+• 安定性と表示の改善:iOS/iPadOS のセーフエリア対応と快適さを向上`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja, 'es-MX': { ...enUS, keywords: 'gratis,sin,anuncios,documentos,libros,subrayar,escaner,unir,dividir,comprimir,ocr,texto,epub,comic' } };
@@ -138,6 +138,6 @@ export const screenshots = {
 
 // Per-platform release plan: store version string must match the attached build's train.
 export const platforms = {
-  IOS:    { versionString: '1.4.1', buildVersion: '1.4.1' },
-  MAC_OS: { versionString: '1.13.1', buildVersion: '1.13.1' },
+  IOS:    { versionString: '1.4.2', buildVersion: '1.4.2' },
+  MAC_OS: { versionString: '1.13.2', buildVersion: '1.13.2' },
 };

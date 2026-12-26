@@ -3854,7 +3854,7 @@ dependencies = [
 
 [[package]]
 name = "solopdf"
-version = "1.4.1"
+version = "1.4.2"
 dependencies = [
  "cc",
  "djvu-rs",
