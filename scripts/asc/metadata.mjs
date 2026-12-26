@@ -4,10 +4,10 @@
 // (guideline 2.3.7).
 
 export const appInfoLocalizations = {
-  'zh-Hans': { name: 'SoloPDF', subtitle: '无广告的本地 PDF 阅读器', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
-  'zh-Hant': { name: 'SoloPDF', subtitle: '無廣告的本地 PDF 閱讀器', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
-  'en-US':   { name: 'SoloPDF', subtitle: 'Clean local-first PDF reader', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
-  'ja':      { name: 'SoloPDF', subtitle: '広告なしのローカルPDFリーダー', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
+  'zh-Hans': { name: 'SoloPDF - PDF阅读器与批注编辑', subtitle: '签名填表·拍照扫描·电子书·Markdown笔记', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
+  'zh-Hant': { name: 'SoloPDF - PDF閱讀器與批註編輯', subtitle: '簽名填表·拍照掃描·電子書·Markdown筆記', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
+  'en-US':   { name: 'SoloPDF: PDF Reader & Editor', subtitle: 'Sign, Scan, Annotate & Notes', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
+  'ja':      { name: 'SoloPDF - PDFリーダー・注釈・編集', subtitle: '署名・スキャン・電子書籍・Markdownノート', privacyPolicyUrl: 'https://solopdf.doaipm.com/privacy/' },
 };
 
 const zhHans = {
@@ -21,7 +21,7 @@ const zhHans = {
 • 支持独立开发(可选内购):所有功能 100% 永久免费;提供三档一次性自愿打赏内购(请喝杯咖啡 / 请吃顿工作餐 / 强力支持,非自动续费订阅),支持任意一档即可永久点亮专属「支持者」徽章。
 
 所有处理都在你的设备上完成,不收集任何数据。`,
-  keywords: 'pdf,阅读器,无广告,批注,笔记,markdown,扫描去阴影,文档对比,公式latex,脱敏,拼版,闪卡',
+  keywords: '看书,免费,无广告,本地,离线,epub,漫画,合并,拆分,压缩,ocr,文字识别,转换,转图片,翻译,朗读,高亮,论文,学术,学习,工具,文件,文档,阅读,书架,表单,水印,脱敏,对比,公章,闪卡',
   promotionalText: '干净、快速、全本地的 PDF 阅读器与全离线工具箱 —— 高亮自动变成 Markdown 笔记。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
@@ -40,7 +40,7 @@ const zhHant = {
 • 支持獨立開發(可選內購):所有功能 100% 永久免費;提供三檔一次性自願打賞內購(請喝杯咖啡 / 請吃頓工作餐 / 強力支持,非自動續費訂閱),支持任意一檔即可永久點亮專屬「支持者」徽章。
 
 所有處理都在你的裝置上完成,不收集任何資料。`,
-  keywords: 'pdf,閱讀器,無廣告,批註,筆記,markdown,掃描去陰影,文件對比,公式latex,脫敏,拼版,閃卡',
+  keywords: '看書,免費,無廣告,本地,離線,epub,漫畫,合併,拆分,壓縮,ocr,文字辨識,轉換,轉圖片,翻譯,朗讀,螢光筆,論文,學術,學習,工具,檔案,文件,閱讀,書架,表單,浮水印,脫敏,對比,閃卡',
   promotionalText: '乾淨、快速、全本地的 PDF 閱讀器與全離線工具箱 —— 螢光標記自動變成 Markdown 筆記。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
@@ -59,7 +59,7 @@ const enUS = {
 • Optional Tip Jar: 100% of SoloPDF features are free forever. Three optional one-time tip tiers (Buy a Coffee / Buy a Lunch / Generous Support, non-renewing) unlock the "Supporter" badge.
 
 Everything runs on your device. No data collection.`,
-  keywords: 'pdf,reader,markdown,annotate,ocr,deskew,redact,compare,latex,booklet,flashcards,obsidian',
+  keywords: 'free,offline,epub,ebook,comic,merge,split,compress,ocr,form,fill,highlight,translate,markup,zotero',
   promotionalText: 'A clean, fast, local-first PDF reader & toolkit — highlights become Markdown notes.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
@@ -76,7 +76,7 @@ const ja = {
 • スキャン補正＆完全オフライン文書ツール(元ファイルを変更しない Copy-out 方式):17ステップの一括バッチパイプライン、スキャン傾き自動補正(Auto-Deskew)、Sauvola 適応二値化(スマホ撮影の影除去)、見開きスキャン分割、空白ページ削除、目次の自動生成、N-up・小冊子(中綴じ)面付け、透かし・ベイツ番号、余白自動トリミング、完全墨消し(Redact)、メタデータ消去、フォーム入力・フラット化、X.509/PKCS#7 電子署名の検証・署名。
 • スタンプと計測:8種類の多言語ベクタースタンプと日付・署名入り動的スタンプ、縮尺校正対応の距離・周囲長・面積計測ツールを搭載。
 • 開発者へのサポート(任意):すべての機能は永久に 100% 無料です。3段階の買い切り型チップ(自動更新なし)で「サポーター」バッジを点灯できます。`,
-  keywords: 'pdf,リーダー,注釈,markdown,ノート,スキャン補正,影除去,差分比較,数式latex,墨消し,面付け,暗記',
+  keywords: '無料,広告なし,オフライン,結合,分割,圧縮,ocr,文字認識,翻訳,読み上げ,ハイライト,論文,漫画,epub,フォーム,透かし,比較,暗記,変換,ツール,本棚,書類,閲覧,しおり,印鑑,図面',
   promotionalText: '広告なし・完全ローカルの PDF リーダー＆ツール。ハイライトが Markdown ノートになります。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
@@ -88,6 +88,7 @@ export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-
 
 export const appFields = {
   primaryCategory: 'PRODUCTIVITY',
+  secondaryCategory: 'UTILITIES',
   contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT',
   copyright: '2026 doaipm',
   releaseType: 'AFTER_APPROVAL',

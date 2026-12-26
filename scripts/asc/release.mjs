@@ -34,8 +34,12 @@ for (const [locale, a] of Object.entries(M.appInfoLocalizations)) {
   }
 }
 try {
+  const categoryRels = {
+    primaryCategory: { data: { type: 'appCategories', id: M.appFields.primaryCategory } },
+    ...(M.appFields.secondaryCategory ? { secondaryCategory: { data: { type: 'appCategories', id: M.appFields.secondaryCategory } } } : {}),
+  };
   await api('PATCH', `/v1/appInfos/${appInfo.id}`, { data: { type: 'appInfos', id: appInfo.id,
-    relationships: { primaryCategory: { data: { type: 'appCategories', id: M.appFields.primaryCategory } } } } });
+    relationships: categoryRels } });
   await api('PATCH', `/v1/apps/${APP}`, { data: { type: 'apps', id: APP, attributes: { contentRightsDeclaration: M.appFields.contentRightsDeclaration } } });
   log('category / content rights set');
 } catch (e) { log('app-level fields skipped (locked after release):', String(e.message).slice(0, 60)); }
