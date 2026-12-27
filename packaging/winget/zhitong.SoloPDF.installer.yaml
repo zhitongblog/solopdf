@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
 
 PackageIdentifier: zhitong.SoloPDF
-PackageVersion: 1.4.1
+PackageVersion: 1.4.2
 MinimumOSVersion: 10.0.17763.0
 InstallerType: wix
 UpgradeBehavior: install
@@ -18,13 +18,13 @@ FileExtensions:
 - djv
 - tif
 - tiff
-ReleaseDate: 2026-12-24
+ReleaseDate: 2026-12-27
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/zhitongblog/solopdf/releases/download/v1.4.1/SoloPDF_1.4.1_x64_en-US.msi
-  InstallerSha256: 924A5713C51A38C935E510E432E36E9D77B50E5C2F0864729CA4DE88AD665979
+  InstallerUrl: https://github.com/zhitongblog/solopdf/releases/download/v1.4.2/SoloPDF_1.4.2_x64_en-US.msi
+  InstallerSha256: 62D19D945AA9965A705A142CB12B949B69C56D7F2B2FF7A798F11B73A3F48B7C
 - Architecture: arm64
-  InstallerUrl: https://github.com/zhitongblog/solopdf/releases/download/v1.4.1/SoloPDF_1.4.1_arm64_en-US.msi
-  InstallerSha256: D5840F3BE227B98D753B0BDAFF7749CB51EC83545BC86B63D4DD95A0ACAAA445
+  InstallerUrl: https://github.com/zhitongblog/solopdf/releases/download/v1.4.2/SoloPDF_1.4.2_arm64_en-US.msi
+  InstallerSha256: 60D1415F1A7D3294AAF77643810117F030B87696201CF563D69D1099D105EF3E
 ManifestType: installer
 ManifestVersion: 1.9.0
