@@ -26,6 +26,7 @@ import {
 import { t } from '../i18n'
 import { jump } from '../nav'
 import { openExternal, platform } from '../platform'
+import { copyText } from '../clipboard'
 import {
   resolveDestination,
   safeExternalUrl,
@@ -417,6 +418,26 @@ async function insertReadingCard(): Promise<void> {
   emit('toast', t('sb.readCardAdded'))
 }
 
+async function copyFilteredMarkdown(): Promise<void> {
+  const tb = tab.value
+  if (!tb || !shownAnnots.value.length) return
+  const docTitle = tb.name.replace(/\.[^.]+$/, '')
+  const encoded = encodeURIComponent(tb.path || tb.name)
+  const blocks = shownAnnots.value.map((a) => {
+    const p = a.anchor.page
+    const label = labelOf(tb, p)
+    const link = `[p.${label}](solopdf://open?path=${encoded}&page=${p})`
+    const lines: string[] = []
+    if (a.excerpt) lines.push(`> ${a.excerpt.replace(/\r?\n/g, '\n> ')}`)
+    if (a.note) lines.push(a.note)
+    lines.push(`— ${link}`)
+    return lines.join('\n\n')
+  })
+  const md = `# ${docTitle}\n\n${blocks.join('\n\n---\n\n')}\n`
+  const ok = await copyText(md)
+  if (ok) emit('toast', t('sb.copiedMd', { n: shownAnnots.value.length }))
+}
+
 async function quickExportFlashcards(fmt: 'anki' | 'obsidian'): Promise<void> {
   if (!shownAnnots.value.length) return
   const docTitle = (tab.value?.name ?? 'Document').replace(/\.[^.]+$/, '')
@@ -603,6 +624,11 @@ onBeforeUnmount(() => observer?.disconnect())
             :title="t('sb.readCardTip')"
             @click="insertReadingCard"
           >📝 {{ t('sb.readCard') }}</button>
+          <button
+            v-if="shownAnnots.length"
+            :title="t('sb.copyMdTip')"
+            @click="copyFilteredMarkdown"
+          >📋 {{ t('sb.copyMd') }}</button>
           <button
             v-if="shownAnnots.length"
             :title="t('dt.ae.exportAnki')"

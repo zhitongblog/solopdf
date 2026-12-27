@@ -710,16 +710,47 @@ function navTab(): TabState | undefined {
   const tab = store.activeTab
   return tab && tab.kind === 'pdf' && !tab.bookMode && controllers.has(tab.id) ? tab : undefined
 }
-function onProgressClick(e: MouseEvent): void {
+const scrubState = ref<{ active: boolean; page: number; pct: number } | null>(null)
+
+function scrubCalc(e: PointerEvent): { page: number; pct: number } | null {
   const tab = store.activeTab
-  if (!tab || tab.kind !== 'pdf' || tab.numPages <= 1) return
-  const ctrl = controllers.get(tab.id)
-  if (!ctrl) return
+  if (!tab || tab.kind !== 'pdf' || tab.numPages <= 1) return null
   const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  if (rect.width <= 0) return
+  if (rect.width <= 0) return null
   const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
   const page = Math.max(1, Math.min(tab.numPages, Math.round(1 + ratio * (tab.numPages - 1))))
-  ctrl.scrollToPage(page)
+  return { page, pct: Math.round(ratio * 100) }
+}
+
+function onProgressDown(e: PointerEvent): void {
+  const calc = scrubCalc(e)
+  if (!calc) return
+  ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+  scrubState.value = { active: true, ...calc }
+}
+
+function onProgressMove(e: PointerEvent): void {
+  const calc = scrubCalc(e)
+  if (!calc) return
+  if (scrubState.value?.active) {
+    scrubState.value = { active: true, ...calc }
+  } else if (e.pointerType === 'mouse') {
+    scrubState.value = { active: false, ...calc }
+  }
+}
+
+function onProgressUp(e: PointerEvent): void {
+  const s = scrubState.value
+  if (!s?.active) return
+  const calc = scrubCalc(e) ?? s
+  scrubState.value = null
+  const tab = store.activeTab
+  if (!tab || tab.kind !== 'pdf') return
+  controllers.get(tab.id)?.scrollToPage(calc.page)
+}
+
+function onProgressLeave(): void {
+  if (!scrubState.value?.active) scrubState.value = null
 }
 
 function navBack(): void { const tab = navTab(); if (tab) goBack(tab.id) }
@@ -1748,16 +1779,27 @@ watch(() => store.settings.sidebarOpen, () => {
         <div
           v-if="store.activeTab && store.activeTab.kind === 'pdf' && !store.activeTab.bookMode && store.activeTab.numPages > 1"
           class="pv-progress"
+          :class="{ 'is-scrubbing': scrubState?.active }"
           role="progressbar"
           :aria-valuemin="1"
           :aria-valuemax="store.activeTab.numPages"
-          :aria-valuenow="store.activeTab.currentPage"
-          :title="`${store.activeTab.currentPage} / ${store.activeTab.numPages} (${Math.round((store.activeTab.currentPage / store.activeTab.numPages) * 100)}%)`"
-          @click="onProgressClick"
+          :aria-valuenow="scrubState?.active ? scrubState.page : store.activeTab.currentPage"
+          @pointerdown="onProgressDown"
+          @pointermove="onProgressMove"
+          @pointerup="onProgressUp"
+          @pointercancel="onProgressLeave"
+          @pointerleave="onProgressLeave"
         >
           <div
+            v-if="scrubState"
+            class="pv-progress-bubble"
+            :style="{ left: `${Math.min(92, Math.max(8, scrubState.pct))}%` }"
+          >
+            {{ scrubState.page }} / {{ store.activeTab.numPages }} · {{ scrubState.pct }}%
+          </div>
+          <div
             class="pv-progress-fill"
-            :style="{ width: `${Math.min(100, Math.max(0, (store.activeTab.currentPage / store.activeTab.numPages) * 100))}%` }"
+            :style="{ width: `${scrubState?.active ? scrubState.pct : Math.min(100, Math.max(0, (store.activeTab.currentPage / store.activeTab.numPages) * 100))}%` }"
           ></div>
         </div>
         <button

@@ -294,7 +294,17 @@ input:focus { border-color: var(--accent); }
   pointer-events: none;
 }
 .pv-progress:hover::before,
-.pv-progress:hover .pv-progress-fill { height: 4px; opacity: 1; }
+.pv-progress:hover .pv-progress-fill,
+.pv-progress.is-scrubbing::before,
+.pv-progress.is-scrubbing .pv-progress-fill { height: 5px; opacity: 1; }
+.pv-progress-bubble {
+  position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
 .pv-canvas-area { position: relative; margin: 12px auto; }
 /* .pv-page is the CROP WINDOW: it clips, and .pv-page-inner (the full
    rotated page, where every layer lives) is offset negatively inside it. */

@@ -673,6 +673,9 @@ const zhCN: Dict = {
   'sb.readCardTip': '插入结构化论文精读笔记模板（研究问题 / 核心方法 / 实验结论 / 局限）',
   'sb.readCardAdded': '已插入论文精读卡片',
   'sb.readCardTpl': '#精读\n- 研究问题：\n- 核心方法：\n- 实验结论：\n- 局限与启发：',
+  'sb.copyMd': 'MD',
+  'sb.copyMdTip': '将当前筛选的批注复制为 Markdown（含 solopdf:// 跳回深链）',
+  'sb.copiedMd': '已复制 {n} 条批注为 Markdown',
   // library search
   'ls.title': '全库搜索',
   'ls.scope': '共 {n} 个文档',
@@ -1848,6 +1851,9 @@ const zhTW: Dict = {
   'sb.readCardTip': '插入結構化論文精讀筆記範本（研究問題 / 核心方法 / 實驗結論 / 局限）',
   'sb.readCardAdded': '已插入論文精讀卡片',
   'sb.readCardTpl': '#精讀\n- 研究問題：\n- 核心方法：\n- 實驗結論：\n- 局限與啟發：',
+  'sb.copyMd': 'MD',
+  'sb.copyMdTip': '將目前篩選的批註複製為 Markdown（含 solopdf:// 跳回深鏈）',
+  'sb.copiedMd': '已複製 {n} 則批註為 Markdown',
   // library search
   'ls.title': '全庫搜尋',
   'ls.scope': '共 {n} 個文件',
@@ -3011,6 +3017,9 @@ const en: Dict = {
   'sb.readCardTip': 'Insert structured paper reading note template (Problem / Method / Results / Limits)',
   'sb.readCardAdded': 'Reading card inserted',
   'sb.readCardTpl': '#study\n- Research question: \n- Method: \n- Key results: \n- Limitations & takeaways: ',
+  'sb.copyMd': 'MD',
+  'sb.copyMdTip': 'Copy filtered annotations as Markdown (with solopdf:// deep links)',
+  'sb.copiedMd': 'Copied {n} annotation(s) as Markdown',
   // library search
   'ls.title': 'Search everything',
   'ls.scope': '{n} documents',
@@ -4174,6 +4183,9 @@ const ja: Dict = {
   'sb.readCardTip': '論文精読テンプレート（課題・手法・結果・限界）を挿入',
   'sb.readCardAdded': '精読カードを挿入しました',
   'sb.readCardTpl': '#精読\n- 研究課題：\n- 提案手法：\n- 実験結果：\n- 限界と示唆：',
+  'sb.copyMd': 'MD',
+  'sb.copyMdTip': '絞り込み中の注釈を Markdown としてコピー（solopdf:// リンク付き）',
+  'sb.copiedMd': '{n} 件の注釈を Markdown としてコピーしました',
   // library search
   'ls.title': '全体を検索',
   'ls.scope': '{n} 件の文書',
