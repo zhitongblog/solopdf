@@ -289,10 +289,6 @@ mod android {
         .map_err(|e| e.to_string())?
     }
 
-    pub fn request_review() {
-        unsafe { solopdf_request_review() }
-    }
-
     pub async fn restore() -> Result<Vec<String>, String> {
         tauri::async_runtime::spawn_blocking(move || {
             let _ = call_static_str("iapStartRestore", None)?;
