@@ -132,8 +132,8 @@ export const ageRating = {
 const dir = new URL('../../appstore-assets/', import.meta.url).pathname;
 export const screenshots = {
   IOS: { dir, sets: [
-    { displayType: 'APP_IPHONE_67',        files: ['ios-1.png', 'ios-2.png', 'ios-3.png', 'ios-4.png'] },
-    { displayType: 'APP_IPAD_PRO_3GEN_129', files: ['ipad-1.png', 'ipad-2.png', 'ipad-3.png'] },
+    { displayType: 'APP_IPHONE_67',        files: ['ios-1.png', 'ios-2.png', 'ios-3.png', 'ios-4.png', 'ios-5.png', 'ios-6.png'] },
+    { displayType: 'APP_IPAD_PRO_3GEN_129', files: ['ipad-1.png', 'ipad-2.png', 'ipad-3.png', 'ipad-4.png'] },
   ] },
   MAC_OS: { dir, sets: [
     { displayType: 'APP_DESKTOP', files: ['mac-1.png', 'mac-2.png', 'mac-3.png'] },
