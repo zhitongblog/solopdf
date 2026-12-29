@@ -27,9 +27,9 @@ const zhHans = {
   promotionalText: '所有功能永久免费、无广告！应用内购买仅为自愿赞助打赏，不付费不影响任何功能。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新内容:
-• 全部功能永久免费、无广告:应用内购买仅为自愿赞助打赏，不是必须的，不付费不影响任何功能
-• Kindle 风格底部阅读进度条:PDF 底部新增纤细可点击进度条,悬停查看页码与百分比,点击任意位置按比例跳页
-• 体验与稳定性优化:改进 iOS/iPadOS 底部安全区适配与整体流畅度`,
+• 界面视觉精度升级:全新多层阴影与中性悬停体系、更克制的标签栏与批注卡片质感、等宽页码显示
+• 阅读进度条拖拽气泡与筛选批注一键复制为 Markdown
+• 全部功能永久免费、无广告:应用内购买仅为自愿赞助打赏`,
 };
 
 const zhHant = {
@@ -47,9 +47,9 @@ const zhHant = {
   promotionalText: '所有功能永久免費、無廣告！App 內購買僅為自願贊助打賞，不付費不影響任何功能。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `更新內容:
-• 全部功能永久免費、無廣告:App 內購買僅為自願贊助打賞，不是必須的，不付費不影響任何功能
-• Kindle 風格底部閱讀進度條:PDF 底部新增纖細可點擊進度條,懸停查看頁碼與百分比,點擊任意位置按比例跳頁
-• 體驗與穩定性優化:改進 iOS/iPadOS 底部安全區適配與整體流暢度`,
+• 介面視覺精度升級:全新多層陰影與中性懸停體系、更克制的分頁列與批註卡片質感、等寬頁碼顯示
+• 閱讀進度條拖曳氣泡與篩選批註一鍵複製為 Markdown
+• 全部功能永久免費、無廣告:App 內購買僅為自願贊助打賞`,
 };
 
 const enUS = {
@@ -67,9 +67,9 @@ Everything runs on your device. No data collection.`,
   promotionalText: '100% free & ad-free forever! In-app purchases are optional tips only—no features are ever locked.',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `What's New:
-• 100% Free & Ad-Free Forever: all in-app purchases are purely optional tips/sponsorships—not required, and no features are ever locked
-• Kindle-Style Reading Progress Bar: a slim, clickable progress bar at the bottom of your PDF shows your position and lets you jump proportionally with one tap
-• Polish & Stability: refined iOS/iPadOS safe-area handling and reading smoothness`,
+• Visual Polish: refined multi-layer paper & panel shadows, calmer neutral hover states, cleaner tabs and annotation cards, tabular numerals
+• Interactive reading progress scrubber bubble & one-tap copy filtered notes as Markdown
+• 100% Free & Ad-Free Forever: optional tips only, no features locked`,
 };
 
 const ja = {
@@ -85,9 +85,9 @@ const ja = {
   promotionalText: '全機能ずっと無料・広告なし！アプリ内課金は任意の応援チップのみで、全機能が制限なく使えます。',
   supportUrl: 'https://solopdf.doaipm.com', marketingUrl: 'https://solopdf.doaipm.com',
   whatsNew: `アップデート内容:
-• 全機能ずっと無料・広告なし:アプリ内課金は任意の応援・スポンサーシップのみで必須ではなく、機能制限は一切ありません
-• Kindle 風の読書進捗バー:PDF 下部にスリムな進捗バーを追加。タップ/クリックで任意の位置へ割合ジャンプ可能
-• 安定性と表示の改善:iOS/iPadOS のセーフエリア対応と快適さを向上`,
+• ビジュアル精度の向上:多層シャドウ、落ち着いたホバー表現、洗練されたタブ・注釈カード、等幅ページ番号表示
+• 読書進捗バーのドラッグバブル＆絞り込み注釈の Markdown ワンタップコピー
+• 全機能ずっと無料・広告なし:アプリ内課金は任意の応援チップのみ`,
 };
 
 export const versionLocalizations = { 'zh-Hans': zhHans, 'zh-Hant': zhHant, 'en-US': enUS, 'ja': ja, 'es-MX': { ...enUS, keywords: 'gratis,sin,anuncios,documentos,libros,subrayar,escaner,unir,dividir,comprimir,ocr,texto,epub,comic' } };
@@ -142,6 +142,6 @@ export const screenshots = {
 
 // Per-platform release plan: store version string must match the attached build's train.
 export const platforms = {
-  IOS:    { versionString: '1.4.2', buildVersion: '1.4.2' },
+  IOS:    { versionString: '1.4.3', buildVersion: '1.4.3' },
   MAC_OS: { versionString: '1.13.2', buildVersion: '1.13.2' },
 };
