@@ -73,8 +73,9 @@ scoop install solopdf
 
 ---
 
-## 核心功能（v1.3）
+## 核心功能（v1.4）
 
+- **Fill & Sign 签名与拍照转 PDF（v1.4）**：绘图栏新增本地矢量 **手写签名板与签名库**（三色墨水、三档笔触、单击即放/拖拽缩放，兼容 `.annotations.md` 与 Copy-out 扁平化导出）；书架一键调用系统文档相机或桌面摄像头连续拍照 / 多选图片离线生成 PDF；阅读体验补齐 **Ctrl/Cmd + 滚轮光标锚定平滑缩放**、**单页模式 Kindle 风格点击翻页** 与 **底部可拖拽阅读进度条**（含悬停页码/百分比气泡）
 - **轻量学术文献库 & 跨论文工作台（v1.2–v1.3）**：书架支持「封面网格 / 学术列表」切换、阅读状态（未读/在读/已精读）、合集分组（Collections）、批量提取元数据与 DOI/arXiv 补全、整库 `.bib` 导出/导入、全局快搜引用（`⌘⇧K`）、文内引文 `[12]` 本地穿透与图表钉到分屏；勾选多篇论文即可发起 **跨论文局部 BM25 RAG 问答（点击 `[CiteKey, p.N]` 直跳原文）** 或一键导出 **离线 Markdown 论文对比矩阵**
 - **高效阅读与非交互填表（v1.3）**：全局命令面板（`⌘K`）一键直达标签/目录/书签/论文/工具；文档搜索支持 **正则表达式（`.*`）与一键全部高亮（一步 `⌘Z` 撤销）**；右键菜单支持 **Google / Google Scholar / 百度搜索** 与 **复制为带 `solopdf://` 深链的 Markdown 引用**；绘图栏内置 **白框遮盖（Whiteout）与快捷勾选符（✓ / ✗）**，全平台支持原生矢量 PDF 打印
 
@@ -167,7 +168,7 @@ claude mcp add solopdf -- node /path/to/solopdf/dev-mcp/src/index.mjs
 claude mcp add solopdf -- node /path/to/solopdf/dev-mcp/src/index.mjs --allow-write
 ```
 
-- **只读工具（25）**：`solopdf_info` / `solopdf_extract_text` / `solopdf_search` / `solopdf_search_library` / `solopdf_retrieve`（本地 BM25 段落检索，带页码、不联网） / `solopdf_read_annotations` / `solopdf_pdf_annotations` / `solopdf_page_image` / `solopdf_links` / `solopdf_attachments` / `solopdf_layers` / `solopdf_outlines` / `solopdf_cite` / `solopdf_auto_rename` / `solopdf_compare` / `solopdf_visual_diff` / `solopdf_extract_table` / `solopdf_extract_math` / `solopdf_export_markdown` / `solopdf_export_flashcards` / `solopdf_export_digest` / `solopdf_detect_blank_pages` / `solopdf_verify_signatures` / `solopdf_define` / `solopdf_translate`
+- **只读工具（28）**：`solopdf_info` / `solopdf_extract_text` / `solopdf_search` / `solopdf_search_library` / `solopdf_retrieve`（本地 BM25 段落检索，带页码、不联网） / `solopdf_retrieve_multi`（跨论文 BM25 检索） / `solopdf_read_annotations` / `solopdf_pdf_annotations` / `solopdf_page_image` / `solopdf_links` / `solopdf_attachments` / `solopdf_layers` / `solopdf_outlines` / `solopdf_cite` / `solopdf_export_bib` / `solopdf_auto_rename` / `solopdf_compare` / `solopdf_compare_matrix` / `solopdf_visual_diff` / `solopdf_extract_table` / `solopdf_extract_math` / `solopdf_export_markdown` / `solopdf_export_flashcards` / `solopdf_export_digest` / `solopdf_detect_blank_pages` / `solopdf_verify_signatures` / `solopdf_define` / `solopdf_translate`
 - **写门控工具（`--allow-write`，31）**：`solopdf_add_annotation` / `solopdf_import_annotations` / `solopdf_export_annotated_pdf` / `solopdf_pages` / `solopdf_merge` / `solopdf_split_by_bookmarks` / `solopdf_split_2up` / `solopdf_single_page` / `solopdf_remove_blank_pages` / `solopdf_deskew` / `solopdf_binarize` / `solopdf_crop` / `solopdf_nup` / `solopdf_booklet` / `solopdf_grayscale` / `solopdf_resize_pages` / `solopdf_overlay` / `solopdf_watermark` / `solopdf_page_numbers` / `solopdf_write_outlines` / `solopdf_extract_images` / `solopdf_extract_attachment` / `solopdf_add_attachments` / `solopdf_remove_attachments` / `solopdf_sanitize` / `solopdf_flatten` / `solopdf_redact` / `solopdf_redact_by_text` / `solopdf_cert_sign` / `solopdf_pipeline` / `solopdf_batch_pipeline`
 
 ---
@@ -195,14 +196,14 @@ claude mcp add solopdf -- node /path/to/solopdf/dev-mcp/src/index.mjs --allow-wr
 app/            Tauri 2 + Vue 3 桌面与移动应用（Rust pdfops / OCR / DjVu）
 core/           共享逻辑：伴生文件格式 + 三重锚定 + 文档比较 + 公式/提表 + 专题综述
 cli/            solopdf 命令行（与应用同一 pdf.js + core 引擎）
-dev-mcp/        56 工具 MCP Server（AI / 自动化驱动接口）
+dev-mcp/        59 工具 MCP Server（AI / 自动化驱动接口）
 test-fixtures/  标准验收测试集
 ```
 
 ```bash
 pnpm install
 pnpm --filter @solopdf/core build
-pnpm --filter @solopdf/core test                             # 311 项 core 单元测试
+pnpm --filter @solopdf/core test                             # 317 项 core 单元测试
 cargo test --lib --manifest-path app/src-tauri/Cargo.toml    # Rust pdfops / 验签 / 扫描精修测试
 node scripts/check-i18n.mjs                                  # 四语言文案完整性校验
 pnpm tauri dev                                               # 启动桌面开发模式

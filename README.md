@@ -62,7 +62,13 @@ Desktop PDF readers today force an ugly trade-off: bloatware that nags you with 
 
 ---
 
-## What's New in v1.3
+## What's New in v1.4
+
+- **Fill & Sign Local Signature Library** — Draw smooth vector signatures with mouse, touch, or Apple Pencil (3 inks, 3 stroke weights, custom labels), saved locally and ready for one-click placement or drag-to-resize — 100% compatible with `.annotations.md`, undo (`⌘Z`), and Copy-out flattening.
+- **Camera & Images → PDF** — Capture multi-page scans directly from the bookshelf with the system document camera (iOS/iPadOS/Android) or desktop webcam, or pick multiple images (`PNG`/`JPG`/`WebP`/`BMP`/`TIFF`) to build an offline PDF with drag-to-reorder thumbnails and DPI control.
+- **Refined Reading Ergonomics** — **Ctrl/Cmd + wheel cursor-anchored smooth zoom** (`0.1×`–`8×`), **Kindle-style tap page turns** in single-page mode, and an interactive **bottom reading progress scrubber** with floating page/percentage bubble.
+
+## Highlights from v1.3
 
 - **Academic Workbench & Cross-Paper RAG** — Organize papers into **Collections**, multi-select rows in the Academic Library Table to run **Cross-Paper Local BM25 RAG Q&A** (clickable `[CiteKey, p.N]` chips jump straight to the cited paper & page), or export an **Offline Markdown Literature Comparison Matrix** synthesizing metadata and `.annotations.md` reading notes. Builds on v1.2's BibTeX import/export, Quick Cite (`⌘⇧K`), in-text `[12]` citation penetration, and native vector PDF printing across all platforms.
 - **Fill & Sign for Flat Forms** — New **Whiteout** opaque cover box and one-click **Checkmark (`✓`) / Cross (`✗`)** form marks right in the drawing toolbar, ready for Copy-out flattening.
@@ -119,7 +125,7 @@ scoop install solopdf
 
 ## Drive PDFs from Claude Code, Cursor, or Terminal (MCP + CLI)
 
-### MCP Server (`56` tools: `25` read-only + `31` write-gated)
+### MCP Server (`59` tools: `28` read-only + `31` write-gated)
 
 ```bash
 # Read-only mode (safe inspection, search, BM25 retrieval, math/table snip, visual/text diff):
@@ -129,7 +135,7 @@ claude mcp add solopdf -- node /path/to/solopdf/dev-mcp/src/index.mjs
 claude mcp add solopdf -- node /path/to/solopdf/dev-mcp/src/index.mjs --allow-write
 ```
 
-- **Read-only tools (25)**: `solopdf_info` · `solopdf_extract_text` · `solopdf_search` · `solopdf_search_library` · `solopdf_retrieve` *(local BM25 chunks with page numbers, zero LLM calls)* · `solopdf_read_annotations` · `solopdf_pdf_annotations` · `solopdf_page_image` · `solopdf_links` · `solopdf_attachments` · `solopdf_layers` · `solopdf_outlines` · `solopdf_cite` · `solopdf_auto_rename` · `solopdf_compare` · `solopdf_visual_diff` · `solopdf_extract_table` · `solopdf_extract_math` · `solopdf_export_markdown` · `solopdf_export_flashcards` · `solopdf_export_digest` · `solopdf_detect_blank_pages` · `solopdf_verify_signatures` · `solopdf_define` · `solopdf_translate`
+- **Read-only tools (28)**: `solopdf_info` · `solopdf_extract_text` · `solopdf_search` · `solopdf_search_library` · `solopdf_retrieve` *(local BM25 chunks with page numbers, zero LLM calls)* · `solopdf_retrieve_multi` *(cross-paper BM25)* · `solopdf_read_annotations` · `solopdf_pdf_annotations` · `solopdf_page_image` · `solopdf_links` · `solopdf_attachments` · `solopdf_layers` · `solopdf_outlines` · `solopdf_cite` · `solopdf_export_bib` · `solopdf_auto_rename` · `solopdf_compare` · `solopdf_compare_matrix` · `solopdf_visual_diff` · `solopdf_extract_table` · `solopdf_extract_math` · `solopdf_export_markdown` · `solopdf_export_flashcards` · `solopdf_export_digest` · `solopdf_detect_blank_pages` · `solopdf_verify_signatures` · `solopdf_define` · `solopdf_translate`
 - **Write-gated tools (`--allow-write`, 31 — all Copy-out)**: `solopdf_add_annotation` · `solopdf_import_annotations` · `solopdf_export_annotated_pdf` · `solopdf_pages` · `solopdf_merge` · `solopdf_split_by_bookmarks` · `solopdf_split_2up` · `solopdf_single_page` · `solopdf_remove_blank_pages` · `solopdf_deskew` · `solopdf_binarize` · `solopdf_crop` · `solopdf_nup` · `solopdf_booklet` · `solopdf_grayscale` · `solopdf_resize_pages` · `solopdf_overlay` · `solopdf_watermark` · `solopdf_page_numbers` · `solopdf_write_outlines` · `solopdf_extract_images` · `solopdf_extract_attachment` · `solopdf_add_attachments` · `solopdf_remove_attachments` · `solopdf_sanitize` · `solopdf_flatten` · `solopdf_redact` · `solopdf_redact_by_text` · `solopdf_cert_sign` · `solopdf_pipeline` · `solopdf_batch_pipeline`
 
 ### Command Line (`solopdf`)
@@ -184,14 +190,14 @@ Rule: SoloPDF only updates or appends blocks by `anchor id` and never rewrites t
 app/            Tauri 2 + Vue 3 + Rust desktop & mobile app (pdfops, OCR, DjVu)
 core/           Shared domain logic: sidecar format, triple anchoring, diff, math/table snip, digest
 cli/            solopdf CLI (shares exact pdf.js + core engine with the app)
-dev-mcp/        56-tool Model Context Protocol server for AI agents
+dev-mcp/        59-tool Model Context Protocol server for AI agents
 test-fixtures/  Standard acceptance fixtures
 ```
 
 ```bash
 pnpm install
 pnpm --filter @solopdf/core build
-pnpm --filter @solopdf/core test                             # 311 unit tests
+pnpm --filter @solopdf/core test                             # 317 unit tests
 cargo test --lib --manifest-path app/src-tauri/Cargo.toml    # Rust pdfops / signature / scan tests
 node scripts/check-i18n.mjs                                  # 4 locales parity check (zhCN/zhTW/en/ja)
 pnpm tauri dev

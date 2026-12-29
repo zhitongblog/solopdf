@@ -4,6 +4,7 @@
  * using headless Google Chrome at exact Apple dimensions:
  *   - iPhone 6.7": 1320 x 2868 (ios-1.png .. ios-6.png)
  *   - iPad 13":    2064 x 2752 (ipad-1.png .. ipad-4.png)
+ *   - Mac App Store: 2880 x 1800 (mac-1.png .. mac-3.png)
  */
 import fs from 'node:fs'
 import os from 'node:os'
@@ -626,6 +627,280 @@ const ipadShots = [
   },
 ]
 
+function macShell(w, h, tabsHtml, toolbarHtml, bodyHtml, dark = false) {
+  const sbg = dark ? '#161618' : '#f3f3f5'
+  const chrome = dark ? '#252529' : '#ebebf0'
+  const panel = dark ? '#1f1f22' : '#ffffff'
+  const border = dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.10)'
+  const fg = dark ? '#ececf0' : '#1d1d1f'
+  return `
+  <div style="width:${w}px;height:${h}px;border-radius:28px;background:${sbg};overflow:hidden;box-shadow:0 55px 140px rgba(15,23,42,${dark ? '0.6' : '0.26'}), 0 0 0 2px ${dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.75)'} inset;display:flex;flex-direction:column;border:1px solid ${border};color:${fg};">
+    <div style="height:68px;background:${chrome};border-bottom:1.5px solid ${border};display:flex;align-items:flex-end;padding:0 28px;gap:14px;flex-shrink:0;">
+      <div style="display:flex;gap:14px;align-self:center;margin-right:22px;">
+        <span style="width:20px;height:20px;border-radius:50%;background:#ff5f57;display:inline-block;"></span>
+        <span style="width:20px;height:20px;border-radius:50%;background:#febc2e;display:inline-block;"></span>
+        <span style="width:20px;height:20px;border-radius:50%;background:#28c840;display:inline-block;"></span>
+      </div>
+      ${tabsHtml}
+    </div>
+    <div style="height:70px;background:${chrome};border-bottom:1.5px solid ${border};display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:22px;font-weight:500;flex-shrink:0;">
+      ${toolbarHtml}
+    </div>
+    <div style="flex:1;display:flex;min-height:0;background:${dark ? '#161618' : '#f3f3f5'};position:relative;">
+      ${bodyHtml}
+    </div>
+  </div>`
+}
+
+const macShots = [
+  {
+    name: 'mac-1.png',
+    bg: 'linear-gradient(145deg, #eff6ff 0%, #e0e7ff 48%, #f8fafc 100%)',
+    html: `
+      <div style="padding:84px 120px 44px;text-align:center;">
+        <div class="badge" style="background:#2563eb;color:#fff;font-size:26px;padding:10px 26px;margin-bottom:24px;">永久免费 · 开源 MIT · 零广告 · ~24 MB 原生</div>
+        <div class="headline" style="font-size:84px;color:#0f172a;margin-bottom:18px;">高亮即笔记，自动存为普通 Markdown</div>
+        <div class="subhead" style="font-size:32px;color:#334155;">每一条高亮与截图都实时同步至同目录 .annotations.md · SoloMD / Obsidian / Git 直接互通</div>
+      </div>
+      ${macShell(
+        2460,
+        1300,
+        `
+          <div style="background:#fff;color:#1d1d1f;padding:12px 26px;border-radius:14px 14px 0 0;font-size:21px;font-weight:600;border:1.5px solid rgba(0,0,0,0.09);border-bottom:none;display:flex;align-items:center;gap:12px;">
+            <span>Attention_Is_All_You_Need.pdf</span><span style="opacity:.45;">×</span>
+          </div>
+          <div style="color:#64748b;padding:12px 22px;font-size:21px;">form-irs-w9.pdf</div>
+          <div style="color:#64748b;padding:12px 22px;font-size:21px;">ISO-32000-1.pdf</div>
+          <div style="color:#64748b;padding:12px 18px;font-size:26px;">+</div>
+        `,
+        `
+          <div style="display:flex;align-items:center;gap:20px;color:#334155;">
+            <span>◧</span><span>‹</span>
+            <span style="background:#fff;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:5px 18px;font-variant-numeric:tabular-nums;color:#0f172a;">4</span>
+            <span style="color:#64748b;">/ 15</span><span>›</span>
+            <span style="width:1.5px;height:28px;background:rgba(0,0,0,0.12);"></span>
+            <span>−</span><span>125%</span><span>+</span><span>适宽</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <span style="font-size:20px;color:#475569;background:rgba(47,99,235,0.09);padding:7px 16px;border-radius:999px;">批注 → Attention.annotations.md</span>
+            <span style="padding:7px 16px;border-radius:10px;background:#fff;border:1.5px solid rgba(0,0,0,0.1);font-size:20px;">MD↓</span>
+            <span style="padding:7px 16px;border-radius:10px;background:#fff;border:1.5px solid rgba(0,0,0,0.1);font-size:20px;">工具箱</span>
+          </div>
+        `,
+        `
+          <div style="width:580px;background:#fff;border-right:1.5px solid rgba(0,0,0,0.09);display:flex;flex-direction:column;flex-shrink:0;">
+            <div style="display:flex;border-bottom:1.5px solid rgba(0,0,0,0.08);font-size:21px;font-weight:500;">
+              <div style="flex:1;text-align:center;padding:18px 0;color:#64748b;">目录</div>
+              <div style="flex:1;text-align:center;padding:18px 0;color:#64748b;">缩略图</div>
+              <div style="flex:1;text-align:center;padding:18px 0;color:#2f63eb;box-shadow:inset 0 -4px 0 #2f63eb;font-weight:600;">批注 <span style="background:rgba(47,99,235,0.12);padding:2px 10px;border-radius:999px;font-size:18px;">3</span></div>
+            </div>
+            <div style="padding:22px;display:flex;flex-direction:column;gap:18px;">
+              <div style="border:1.5px solid rgba(0,0,0,0.09);border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <div style="border-left:5px solid #facc15;padding-left:14px;font-size:20px;line-height:1.5;color:#1e293b;margin-bottom:10px;">obtain the weights on the values.</div>
+                <div style="font-size:19px;color:#475569;">缩放因子 √dₖ 防止点积过大导致 Softmax 梯度消失。</div>
+                <div style="font-size:17px;color:#94a3b8;margin-top:12px;">p.4 · #核心方法 · solopdf://</div>
+              </div>
+              <div style="border:1.5px solid rgba(0,0,0,0.09);border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <div style="border-left:5px solid #60a5fa;padding-left:14px;font-size:20px;line-height:1.5;color:#1e293b;margin-bottom:10px;">Multi-head attention allows the model to jointly attend to information</div>
+                <div style="font-size:19px;color:#475569;">不同子空间并行捕获局部与长程依赖。</div>
+                <div style="font-size:17px;color:#94a3b8;margin-top:12px;">p.4 · #实验结论</div>
+              </div>
+              <div style="border:1.5px solid rgba(47,99,235,0.28);background:#f8faff;border-radius:16px;padding:20px;">
+                <div style="font-size:19px;font-weight:700;color:#1e40af;margin-bottom:6px;">📝 论文精读卡已自动同步</div>
+                <div style="font-size:18px;color:#475569;line-height:1.45;">可在 SoloMD / Obsidian 中直接编辑，窗口切回即时更新。</div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;justify-content:center;align-items:flex-start;padding:44px 80px;overflow:hidden;">
+            <div style="width:1420px;background:#fff;border-radius:6px;padding:74px 86px;box-shadow:0 2px 8px rgba(0,0,0,0.06), 0 18px 54px rgba(15,23,42,0.10);color:#1e293b;">
+              <div style="font-size:40px;font-weight:800;color:#0f172a;margin-bottom:12px;">3.2.1 Scaled Dot-Product Attention</div>
+              <div style="font-size:22px;color:#64748b;margin-bottom:36px;">Vaswani et al. · Advances in Neural Information Processing Systems · p.4</div>
+              <div style="font-size:28px;line-height:1.75;color:#334155;margin-bottom:30px;">
+                We compute the dot products of the query with all keys, divide each by √d<sub>k</sub>, and apply a softmax function to <span style="background:rgba(250,204,21,0.42);padding:3px 6px;border-radius:6px;">obtain the weights on the values.</span> In practice, we compute the attention function on a set of queries simultaneously, packed together into a matrix Q.
+              </div>
+              <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:34px;text-align:center;font-family:Georgia,serif;font-size:38px;color:#0f172a;margin:34px 0;">
+                Attention(Q, K, V) = softmax(QK<sup>T</sup> / √d<sub>k</sub>) V
+              </div>
+              <div style="font-size:28px;line-height:1.75;color:#334155;">
+                <span style="background:rgba(96,165,250,0.30);padding:3px 6px;border-radius:6px;">Multi-head attention allows the model to jointly attend to information</span> from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
+              </div>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(15,23,42,0.08);">
+            <div style="width:27%;height:100%;background:#2f63eb;"></div>
+          </div>
+        `
+      )}
+    `,
+  },
+  {
+    name: 'mac-2.png',
+    bg: 'linear-gradient(145deg, #ecfdf5 0%, #e0f2fe 52%, #f8fafc 100%)',
+    html: `
+      <div style="padding:84px 120px 44px;text-align:center;">
+        <div class="badge" style="background:#0f766e;color:#fff;font-size:26px;padding:10px 26px;margin-bottom:24px;">Fill &amp; Sign · 严格 Copy-out</div>
+        <div class="headline" style="font-size:84px;color:#0f172a;margin-bottom:18px;">表单填写与矢量签名，原文件永不修改</div>
+        <div class="subhead" style="font-size:32px;color:#334155;">支持 AcroForm 交互表单 · 白框遮盖与 ✓/✗ 填表 · 本地手写签名库 · 一键扁平化导出副本</div>
+      </div>
+      ${macShell(
+        2460,
+        1300,
+        `
+          <div style="color:#64748b;padding:12px 22px;font-size:21px;">Attention_Is_All_You_Need.pdf</div>
+          <div style="background:#fff;color:#1d1d1f;padding:12px 26px;border-radius:14px 14px 0 0;font-size:21px;font-weight:600;border:1.5px solid rgba(0,0,0,0.09);border-bottom:none;display:flex;align-items:center;gap:12px;">
+            <span>form-irs-w9.pdf</span><span style="opacity:.45;">×</span>
+          </div>
+          <div style="color:#64748b;padding:12px 22px;font-size:21px;">ISO-32000-1.pdf</div>
+          <div style="color:#64748b;padding:12px 18px;font-size:26px;">+</div>
+        `,
+        `
+          <div style="display:flex;align-items:center;gap:20px;color:#334155;">
+            <span>◧</span><span>‹</span>
+            <span style="background:#fff;border:1.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:5px 18px;color:#0f172a;">1</span>
+            <span style="color:#64748b;">/ 6</span><span>›</span>
+            <span style="width:1.5px;height:28px;background:rgba(0,0,0,0.12);"></span>
+            <span style="padding:6px 14px;border-radius:10px;background:#ecfdf5;color:#0f766e;font-weight:600;">✍ 签名</span>
+            <span style="padding:6px 14px;border-radius:10px;">▯ 遮盖</span>
+            <span style="padding:6px 14px;border-radius:10px;">✓ 勾选</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <span style="background:#2f63eb;color:#fff;padding:8px 22px;border-radius:10px;font-size:21px;font-weight:600;box-shadow:0 2px 8px rgba(47,99,235,0.28);">导出已填副本</span>
+            <span style="padding:7px 16px;border-radius:10px;background:#fff;border:1.5px solid rgba(0,0,0,0.1);font-size:20px;">🖨</span>
+          </div>
+        `,
+        `
+          <div style="flex:1;display:flex;justify-content:center;align-items:flex-start;padding:40px 110px;overflow:hidden;">
+            <div style="width:1960px;background:#fff;border-radius:6px;padding:58px 72px;box-shadow:0 2px 8px rgba(0,0,0,0.06), 0 18px 54px rgba(15,23,42,0.10);color:#0f172a;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #0f172a;padding-bottom:24px;margin-bottom:28px;">
+                <div>
+                  <div style="font-size:24px;font-weight:700;">Form <span style="font-size:52px;font-weight:900;">W-9</span></div>
+                  <div style="font-size:20px;color:#475569;">Department of the Treasury · Internal Revenue Service</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-size:38px;font-weight:800;">Request for Taxpayer Identification Number</div>
+                  <div style="font-size:22px;color:#475569;">本地填写 · 零上传 · Copy-out 输出新 PDF 副本</div>
+                </div>
+                <div style="font-size:20px;font-weight:600;text-align:right;">Give form to the<br>requester. Do not<br>send to the IRS.</div>
+              </div>
+              <div style="border:1.5px solid #cbd5e1;border-radius:10px;overflow:hidden;margin-bottom:26px;">
+                <div style="padding:18px 24px;border-bottom:1.5px solid #cbd5e1;">
+                  <div style="font-size:18px;color:#475569;margin-bottom:8px;"><b>1</b> Name of entity / individual</div>
+                  <div style="background:#eef2ff;padding:12px 18px;border-radius:8px;font-size:26px;font-weight:600;color:#1e293b;">Alex Lee</div>
+                </div>
+                <div style="padding:18px 24px;border-bottom:1.5px solid #cbd5e1;">
+                  <div style="font-size:18px;color:#475569;margin-bottom:8px;"><b>2</b> Business name / disregarded entity name</div>
+                  <div style="background:#eef2ff;padding:12px 18px;border-radius:8px;font-size:26px;font-weight:600;color:#1e293b;">Solo Suite Studio</div>
+                </div>
+                <div style="padding:20px 24px;display:flex;gap:34px;font-size:22px;align-items:center;">
+                  <span style="display:inline-flex;align-items:center;gap:10px;"><span style="width:28px;height:28px;border:2px solid #0f172a;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;background:#ecfdf5;color:#0f766e;">✓</span> Individual / sole proprietor</span>
+                  <span style="display:inline-flex;align-items:center;gap:10px;color:#64748b;"><span style="width:28px;height:28px;border:2px solid #94a3b8;border-radius:6px;display:inline-block;"></span> C Corporation</span>
+                  <span style="display:inline-flex;align-items:center;gap:10px;color:#64748b;"><span style="width:28px;height:28px;border:2px solid #94a3b8;border-radius:6px;display:inline-block;"></span> S Corporation</span>
+                  <span style="display:inline-flex;align-items:center;gap:10px;color:#64748b;"><span style="width:28px;height:28px;border:2px solid #94a3b8;border-radius:6px;display:inline-block;"></span> LLC</span>
+                </div>
+              </div>
+              <div style="border-top:4px solid #0f172a;padding-top:26px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:22px;font-weight:700;margin-bottom:8px;">Part II · Certification &amp; Local Vector Signature</div>
+                  <div style="display:inline-flex;align-items:center;gap:28px;background:#f8fafc;border:2px dashed #0f766e;border-radius:14px;padding:18px 36px;">
+                    <svg width="260" height="72" viewBox="0 0 260 72" fill="none">
+                      <path d="M12 56 C32 10, 48 64, 62 32 C74 6, 86 60, 108 42 C122 30, 134 52, 154 34 C166 24, 178 48, 206 36 C224 28, 236 32, 248 26" stroke="#0f172a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span style="font-size:22px;color:#475569;font-variant-numeric:tabular-nums;">2026-12-29</span>
+                  </div>
+                </div>
+                <div style="background:#ecfdf5;border:1.5px solid #a7f3d0;color:#065f46;border-radius:16px;padding:22px 30px;font-size:22px;font-weight:600;line-height:1.5;">
+                  ✓ 原文件零改动<br>✓ 矢量签名可一键扁平化
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      )}
+    `,
+  },
+  {
+    name: 'mac-3.png',
+    bg: 'linear-gradient(145deg, #0b1120 0%, #172038 52%, #1e1b4b 100%)',
+    html: `
+      <div style="padding:84px 120px 44px;text-align:center;">
+        <div class="badge" style="background:rgba(107,149,255,0.22);color:#bfdbfe;border:1.5px solid rgba(147,197,253,0.35);font-size:26px;padding:10px 26px;margin-bottom:24px;">纯 Rust 离线引擎 · CLI + 59 个 MCP 工具</div>
+        <div class="headline" style="font-size:84px;color:#f8fafc;margin-bottom:18px;">千页大文档秒开 · 智能暗色模式</div>
+        <div class="subhead" style="font-size:32px;color:#cbd5e1;">流式分段加载内存恒定 · 内置 17 步扫描精修流水线与本地 BM25 跨论文检索</div>
+      </div>
+      ${macShell(
+        2460,
+        1300,
+        `
+          <div style="color:#9898a0;padding:12px 22px;font-size:21px;">Attention_Is_All_You_Need.pdf</div>
+          <div style="color:#9898a0;padding:12px 22px;font-size:21px;">form-irs-w9.pdf</div>
+          <div style="background:#1f1f22;color:#ececf0;padding:12px 26px;border-radius:14px 14px 0 0;font-size:21px;font-weight:600;border:1.5px solid rgba(255,255,255,0.11);border-bottom:none;display:flex;align-items:center;gap:12px;">
+            <span>toc-pdf-spec-iso32000.pdf</span><span style="opacity:.45;">×</span>
+          </div>
+          <div style="color:#9898a0;padding:12px 18px;font-size:26px;">+</div>
+        `,
+        `
+          <div style="display:flex;align-items:center;gap:20px;color:#cbd5e1;">
+            <span>◧</span><span>‹</span>
+            <span style="background:#1f1f22;border:1.5px solid rgba(255,255,255,0.14);border-radius:10px;padding:5px 18px;color:#f8fafc;font-variant-numeric:tabular-nums;">1</span>
+            <span style="color:#9898a0;">/ 756</span><span>›</span>
+            <span style="width:1.5px;height:28px;background:rgba(255,255,255,0.12);"></span>
+            <span>−</span><span>100%</span><span>+</span><span>适宽</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <span style="font-size:20px;color:#93c5fd;background:rgba(107,149,255,0.15);padding:7px 16px;border-radius:999px;">CLI · 59 MCP Tools · Offline OCR</span>
+            <span style="padding:7px 16px;border-radius:10px;background:#1f1f22;border:1.5px solid rgba(255,255,255,0.12);font-size:20px;color:#ececf0;">⌘K 命令面板</span>
+          </div>
+        `,
+        `
+          <div style="width:580px;background:#1f1f22;border-right:1.5px solid rgba(255,255,255,0.09);display:flex;flex-direction:column;flex-shrink:0;">
+            <div style="display:flex;border-bottom:1.5px solid rgba(255,255,255,0.08);font-size:21px;font-weight:500;">
+              <div style="flex:1;text-align:center;padding:18px 0;color:#6b95ff;box-shadow:inset 0 -4px 0 #6b95ff;font-weight:600;">目录</div>
+              <div style="flex:1;text-align:center;padding:18px 0;color:#9898a0;">缩略图</div>
+              <div style="flex:1;text-align:center;padding:18px 0;color:#9898a0;">批注</div>
+            </div>
+            <div style="padding:20px 24px;font-size:20px;line-height:2.1;color:#cbd5e1;font-variant-numeric:tabular-nums;">
+              <div style="display:flex;justify-content:space-between;color:#fff;font-weight:600;"><span>Document management</span><span style="color:#9898a0;">1</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Contents Page</span><span style="color:#9898a0;">3</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>1 Scope</span><span style="color:#9898a0;">9</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>▾ 2 Conformance</span><span style="color:#9898a0;">9</span></div>
+              <div style="display:flex;justify-content:space-between;padding-left:28px;color:#94a3b8;"><span>2.1 General</span><span>9</span></div>
+              <div style="display:flex;justify-content:space-between;padding-left:28px;color:#94a3b8;"><span>2.2 Conforming readers</span><span>9</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>▾ 7 Syntax</span><span style="color:#9898a0;">19</span></div>
+              <div style="display:flex;justify-content:space-between;padding-left:28px;color:#94a3b8;"><span>7.3 Objects</span><span>21</span></div>
+              <div style="display:flex;justify-content:space-between;padding-left:28px;color:#94a3b8;"><span>7.4 Filters</span><span>30</span></div>
+              <div style="display:flex;justify-content:space-between;padding-left:28px;color:#94a3b8;"><span>7.5 File Structure</span><span>46</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>▾ 8 Graphics</span><span style="color:#9898a0;">118</span></div>
+              <div style="display:flex;justify-content:space-between;padding-left:28px;color:#94a3b8;"><span>8.4 Graphics State</span><span>129</span></div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:56px 96px;gap:40px;">
+            <div style="width:1420px;background:#09090b;border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;padding:120px 110px;box-shadow:0 24px 60px rgba(0,0,0,0.55);color:#f8fafc;">
+              <div style="display:flex;justify-content:flex-end;font-size:32px;font-weight:700;color:#e2e8f0;margin-bottom:140px;">PDF 32000-1:2008</div>
+              <div style="display:flex;justify-content:flex-end;font-size:28px;color:#94a3b8;text-align:right;margin-bottom:60px;">First Edition<br>2008-07-01</div>
+              <div style="font-size:52px;font-weight:800;line-height:1.25;max-width:1100px;">Document management — Portable document format — Part 1: PDF 1.7</div>
+            </div>
+            <div style="display:flex;gap:20px;width:1420px;">
+              <div style="flex:1;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:16px;padding:22px 26px;">
+                <div style="font-size:20px;color:#93c5fd;font-weight:600;margin-bottom:6px;">流式秒开</div>
+                <div style="font-size:19px;color:#cbd5e1;">756 页规范 · 内存恒定</div>
+              </div>
+              <div style="flex:1;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:16px;padding:22px 26px;">
+                <div style="font-size:20px;color:#93c5fd;font-weight:600;margin-bottom:6px;">17 步纯 Rust 流水线</div>
+                <div style="font-size:19px;color:#cbd5e1;">纠偏 · 二值化 · 脱敏 · 拼版</div>
+              </div>
+              <div style="flex:1;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:16px;padding:22px 26px;">
+                <div style="font-size:20px;color:#93c5fd;font-weight:600;margin-bottom:6px;">AI Agent 原生接入</div>
+                <div style="font-size:19px;color:#cbd5e1;">CLI + 59 个 MCP 工具</div>
+              </div>
+            </div>
+          </div>
+        `,
+        true
+      )}
+    `,
+  },
+]
+
 function render(w, h, shot) {
   const htmlPath = path.join(TMP_DIR, `${shot.name}.html`)
   const outPath = path.join(OUT_DIR, shot.name)
@@ -644,7 +919,11 @@ function render(w, h, shot) {
   console.log(`✓ ${shot.name} (${w}x${h}, ${kb} KB)`)
 }
 
-for (const s of iphoneShots) render(1320, 2868, s)
-for (const s of ipadShots) render(2064, 2752, s)
+const macOnly = process.argv.includes('--mac-only')
+if (!macOnly) {
+  for (const s of iphoneShots) render(1320, 2868, s)
+  for (const s of ipadShots) render(2064, 2752, s)
+}
+for (const s of macShots) render(2880, 1800, s)
 fs.rmSync(TMP_DIR, { recursive: true, force: true })
 console.log('All App Store screenshots generated!')
