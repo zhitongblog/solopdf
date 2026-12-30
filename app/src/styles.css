@@ -754,54 +754,184 @@ h4.bk-block { font-size: 1.15em; }
 /* ── view menu (rotation / layout / crop / auto-scroll) ── */
 .menu-mask { position: fixed; inset: 0; z-index: 60; }
 .view-menu {
-  position: absolute; top: 84px; right: 12px; width: 264px;
-  background: var(--bg-panel); border: 1px solid var(--border);
-  border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px;
+  position: absolute; top: 84px; right: 12px; width: 288px;
+  background: color-mix(in srgb, var(--bg-panel) 92%, var(--bg));
+  border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: var(--shadow-float);
+  padding: 10px;
   max-height: calc(100vh - 110px); overflow: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.vm-grabber { display: none; }
+.vm-group {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 11px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .view-menu h4 {
-  margin: 12px 0 6px; font-size: 11px; font-weight: 600;
-  letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-dim);
+  margin: 0 0 8px; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.03em; color: var(--fg-dim);
 }
-.view-menu h4:first-child { margin-top: 0; }
+.vm-head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.vm-head-row h4 { margin: 0; }
+.vm-mini-toggle {
+  font-size: 11.5px; font-weight: 500; color: var(--accent);
+  padding: 2px 6px; border-radius: 6px;
+}
 .vm-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .vm-row button { flex: 1; white-space: nowrap; }
+.vm-pill-btn {
+  background: var(--bg); border: 1px solid var(--border-subtle);
+  border-radius: 9px; padding: 6px 10px; font-size: 12.5px; font-weight: 500;
+}
+.vm-pill-btn:hover:not(:disabled) { background: var(--bg-hover); }
 .vm-row button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.vm-seg { display: flex; gap: 0; margin-bottom: 6px; }
+/* iOS-style UISegmentedControl: soft capsule track + elevated active thumb */
+.vm-seg {
+  display: flex; gap: 2px; margin-bottom: 8px; padding: 3px;
+  background: var(--bg); border-radius: 10px; border: 1px solid var(--border-subtle);
+}
+.vm-seg:last-child { margin-bottom: 0; }
 .vm-seg button {
-  flex: 1; border-radius: 0; margin-left: -1px; white-space: nowrap;
+  flex: 1; border-radius: 7px; margin: 0; white-space: nowrap;
+  padding: 5px 8px; font-size: 12.5px; font-weight: 500; color: var(--fg-dim);
 }
-.vm-seg button:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
-.vm-seg button:last-child { border-radius: 0 7px 7px 0; }
-.vm-seg button.active { background: var(--accent); color: #fff; border-color: var(--accent); z-index: 1; }
+.vm-seg button:hover { background: transparent; color: var(--fg); }
+.vm-seg button.active {
+  background: var(--bg-panel); color: var(--fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  z-index: 1;
+}
+html.dark .vm-seg button.active {
+  background: #3a3a3f; color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
 .vm-check {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 12px; color: var(--fg-dim); margin: 6px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: var(--fg); margin: 8px 0 0; cursor: pointer;
 }
-.vm-slider { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-.vm-slider label { font-size: 12px; color: var(--fg-dim); width: 32px; flex: none; }
-.vm-slider input[type='range'] { flex: 1; min-width: 0; }
-.vm-val { font-size: 11px; color: var(--fg-dim); width: 34px; text-align: right; flex: none; }
+/* iOS-style capsule toggle switch */
+.vm-switch {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none;
+  width: 40px; height: 24px; margin: 0; padding: 0; cursor: pointer;
+  border-radius: 999px; border: none;
+  background: rgba(120, 120, 128, 0.28);
+  transition: background-color 0.2s ease;
+}
+.vm-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.vm-switch:checked { background: var(--accent); }
+.vm-switch:checked::after { transform: translateX(16px); }
+.vm-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vm-crop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; }
+.vm-slider { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
+.vm-slider label { font-size: 12px; color: var(--fg-dim); width: 28px; flex: none; }
+.vm-slider input[type='range'] {
+  flex: 1; min-width: 0; -webkit-appearance: none; appearance: none;
+  height: 4px; border-radius: 999px; background: rgba(120, 120, 128, 0.24);
+  border: none; padding: 0;
+}
+.vm-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); cursor: pointer;
+}
+.vm-val { font-size: 11px; color: var(--fg-dim); width: 32px; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
 
-/* auto-scroll indicator on the toolbar button */
+/* auto-scroll indicator & crisp SVG icon buttons on the toolbar */
 .toolbar button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tb-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; padding: 0; }
+.tb-icon-btn svg { display: block; }
+.tb-more-btn { display: none; }
+@media (max-width: 700px) {
+  .tb-hide-mobile, .tb-scroll-btn, .tb-scroll-hint { display: none !important; }
+  .tb-more-btn { display: inline-flex; }
+  .toolbar { gap: 4px; overflow-x: visible; }
+  .toolbar .sep { margin: 0 1px; }
+  .tb-more-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+    background: var(--bg);
+    border-radius: 22px 22px 0 0;
+    padding: 8px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    max-height: 82vh; overflow: auto;
+    box-shadow: var(--shadow-float);
+    animation: vm-sheet-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tb-more-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tb-more-grid button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: var(--bg-panel); border: 1px solid var(--border-subtle);
+    border-radius: 14px; padding: 12px 4px; font-size: 11px; line-height: 1.2;
+    color: var(--fg); text-align: center;
+  }
+  .tb-more-grid button span {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .tb-more-grid button.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .tb-more-list {
+    background: var(--bg-panel); border: 1px solid var(--border-subtle);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .tb-more-list button {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    min-height: 46px; padding: 10px 14px; border-radius: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 14.5px; text-align: left;
+  }
+  .tb-more-list button:last-child { border-bottom: none; }
+  .tb-more-list button.active { color: var(--accent); background: var(--accent-soft); }
+  .tb-more-list button span:last-child {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .tb-more-badge {
+    width: 24px; text-align: center; font-size: 11px; font-weight: 700;
+    color: var(--fg-dim); flex: none;
+  }
+}
 /* ⟳ is drawn tiny in most UI fonts, so the rotate buttons use an SVG */
 .rot-icon { display: block; }
 .toolbar .rotate-btn, .cm-bar .cm-rot-btn { display: inline-flex; align-items: center; justify-content: center; }
 
-/* Phones: the view menu is a bottom sheet, not a dropdown — thumbs reach the
-   bottom of a phone, not the top-right corner. Controls grow to 44pt targets. */
+/* Phones: true iOS-native bottom sheet with grabber, slide-up, safe area & 44pt targets */
+@keyframes vm-sheet-in {
+  from { transform: translateY(100%); opacity: 0.85; }
+  to { transform: translateY(0); opacity: 1; }
+}
 @media (max-width: 700px) {
-  .menu-mask { background: rgba(0, 0, 0, 0.28); }
+  .menu-mask { background: rgba(0, 0, 0, 0.32); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
   .view-menu {
     top: auto; bottom: 0; left: 0; right: 0; width: auto;
-    border-radius: 16px 16px 0 0; padding: 14px 18px 26px;
-    max-height: 78vh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none; border-left: none; border-right: none;
+    padding: 8px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    max-height: 82vh;
+    background: var(--bg);
+    animation: vm-sheet-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .view-menu button { min-height: 44px; }
-  .vm-check { min-height: 40px; font-size: 14px; }
-  .vm-slider { min-height: 40px; }
-  .vm-slider input[type='range'] { height: 28px; }
+  .vm-grabber {
+    display: block; width: 38px; height: 4.5px; border-radius: 999px;
+    background: rgba(120, 120, 128, 0.38); margin: 2px auto 8px; flex: none;
+  }
+  .vm-group { padding: 12px 14px; border-radius: 14px; }
+  .view-menu h4 { font-size: 12px; }
+  .view-menu button { min-height: 40px; font-size: 14px; }
+  .vm-seg button { min-height: 36px; font-size: 13.5px; }
+  .vm-check { min-height: 40px; font-size: 14.5px; }
+  .vm-switch { width: 46px; height: 27px; }
+  .vm-switch::after { width: 23px; height: 23px; }
+  .vm-switch:checked::after { transform: translateX(19px); }
+  .vm-slider { min-height: 38px; }
+  .vm-slider input[type='range']::-webkit-slider-thumb { width: 22px; height: 22px; }
 }
 
 .bk-auto-btn { flex: 1; }

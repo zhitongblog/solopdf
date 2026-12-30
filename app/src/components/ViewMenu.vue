@@ -35,6 +35,7 @@ const rotateThisPageOnly = ref(false)
 /** local mirror so the sliders can drive the controller without a store round-trip */
 const crop = ref<CropRect>({ ...(ctrl.value?.crop ?? NO_CROP) })
 const cropOn = computed(() => crop.value.l + crop.value.t + crop.value.r + crop.value.b > 0.001)
+const showCropSliders = ref(false)
 
 function persist(): void {
   const c = ctrl.value
@@ -160,56 +161,66 @@ const fsKey = isMac ? '⌃⌘F' : 'F11'
 <template>
   <div class="menu-mask" @click.self="emit('close')">
     <div class="view-menu" @click.stop>
-      <h4>{{ t('vm.rotate') }}</h4>
-      <div class="vm-row">
-        <button @click="rotate(-90)">⟲ {{ t('vm.ccw') }}</button>
-        <button @click="rotate(90)">⟳ {{ t('vm.cw') }}</button>
-        <button @click="resetRotation()">{{ t('vm.reset') }}</button>
-      </div>
-      <label class="vm-check">
-        <input type="checkbox" v-model="rotateThisPageOnly" />
-        {{ t('vm.thisPageOnly') }}
-      </label>
+      <div class="vm-grabber" aria-hidden="true" />
 
-      <h4>{{ t('vm.layout') }}</h4>
-      <div class="vm-seg">
-        <button
-          :class="{ active: store.settings.scrollMode === 'continuous' }"
-          @click="setScrollMode('continuous')"
-        >{{ t('vm.continuous') }}</button>
-        <button
-          :class="{ active: store.settings.scrollMode === 'paged' }"
-          @click="setScrollMode('paged')"
-        >{{ t('vm.pagedMode') }}</button>
+      <div class="vm-group">
+        <h4>{{ t('vm.layout') }}</h4>
+        <div class="vm-seg">
+          <button
+            :class="{ active: store.settings.scrollMode === 'continuous' }"
+            @click="setScrollMode('continuous')"
+          >{{ t('vm.continuous') }}</button>
+          <button
+            :class="{ active: store.settings.scrollMode === 'paged' }"
+            @click="setScrollMode('paged')"
+          >{{ t('vm.pagedMode') }}</button>
+        </div>
+        <div class="vm-seg" v-if="canFace">
+          <button :class="{ active: store.settings.spread === 1 }" @click="setSpread(1)">{{ t('vm.single') }}</button>
+          <button :class="{ active: store.settings.spread === 2 }" @click="setSpread(2)">{{ t('vm.facing') }}</button>
+        </div>
+        <label class="vm-check" v-if="canFace && store.settings.spread === 2">
+          <span>{{ t('vm.coverAlone') }}</span>
+          <input
+            type="checkbox"
+            class="vm-switch"
+            :checked="store.settings.coverAlone"
+            @change="setCoverAlone(($event.target as HTMLInputElement).checked)"
+          />
+        </label>
       </div>
-      <div class="vm-seg" v-if="canFace">
-        <button :class="{ active: store.settings.spread === 1 }" @click="setSpread(1)">{{ t('vm.single') }}</button>
-        <button :class="{ active: store.settings.spread === 2 }" @click="setSpread(2)">{{ t('vm.facing') }}</button>
-      </div>
-      <label class="vm-check" v-if="canFace && store.settings.spread === 2">
-        <input
-          type="checkbox"
-          :checked="store.settings.coverAlone"
-          @change="setCoverAlone(($event.target as HTMLInputElement).checked)"
-        />
-        {{ t('vm.coverAlone') }}
-      </label>
 
-      <h4>{{ t('vm.paper') }}</h4>
-      <div class="vm-paper" :class="{ off: paperOff }">
-        <button
-          v-for="p in PAPERS" :key="p.key"
-          class="vm-swatch"
-          :class="{ active: store.settings.paper === p.key }"
-          :style="{ background: p.bg }"
-          :disabled="paperOff"
-          :title="t('vm.paper.' + p.key)"
-          :data-paper="p.key"
-          @click="store.settings.paper = p.key"
-        ><span>{{ t('vm.paper.' + p.key) }}</span></button>
+      <div class="vm-group">
+        <h4>{{ t('vm.paper') }}</h4>
+        <div class="vm-paper" :class="{ off: paperOff }">
+          <button
+            v-for="p in PAPERS" :key="p.key"
+            class="vm-swatch"
+            :class="{ active: store.settings.paper === p.key }"
+            :style="{ background: p.bg }"
+            :disabled="paperOff"
+            :title="t('vm.paper.' + p.key)"
+            :data-paper="p.key"
+            @click="store.settings.paper = p.key"
+          ><span>{{ t('vm.paper.' + p.key) }}</span></button>
+        </div>
+        <p v-if="paperOff" class="vm-note">{{ t('vm.paperDark') }}</p>
       </div>
-      <p v-if="paperOff" class="vm-note">{{ t('vm.paperDark') }}</p>
-      <template v-if="splitAvailable && tab && !tab.bookMode">
+
+      <div class="vm-group">
+        <h4>{{ t('vm.rotate') }}</h4>
+        <div class="vm-row">
+          <button class="vm-pill-btn" @click="rotate(-90)">⟲ {{ t('vm.ccw') }}</button>
+          <button class="vm-pill-btn" @click="rotate(90)">⟳ {{ t('vm.cw') }}</button>
+          <button class="vm-pill-btn" @click="resetRotation()">{{ t('vm.reset') }}</button>
+        </div>
+        <label class="vm-check">
+          <span>{{ t('vm.thisPageOnly') }}</span>
+          <input type="checkbox" class="vm-switch" v-model="rotateThisPageOnly" />
+        </label>
+      </div>
+
+      <div class="vm-group" v-if="splitAvailable && tab && !tab.bookMode">
         <h4>{{ t('vm.split') }}</h4>
         <div class="vm-seg">
           <button :class="{ active: !tab.split && !paired }" @click="emit('split', null)">{{ t('vm.splitOff') }}</button>
@@ -235,111 +246,126 @@ const fsKey = isMac ? '⌃⌘F' : 'F11'
           </div>
         </template>
         <label class="vm-check" v-if="paired">
+          <span>{{ t('vm.syncScroll') }}</span>
           <input
             type="checkbox"
+            class="vm-switch"
             :checked="pair?.sync"
             @change="setPairSync(($event.target as HTMLInputElement).checked)"
           />
-          {{ t('vm.syncScroll') }}
         </label>
         <div class="vm-row">
-          <button class="vm-compare" @click="emit('compare')">⇆ {{ t('vm.compare') }}</button>
+          <button class="vm-pill-btn vm-compare" @click="emit('compare')">⇆ {{ t('vm.compare') }}</button>
         </div>
-      </template>
-
-      <h4>{{ t('vm.crop') }}</h4>
-      <div class="vm-row">
-        <button :disabled="detecting" @click="autoCrop()">
-          {{ detecting ? t('vm.detecting') : t('vm.autoCrop') }}
-        </button>
-        <button :disabled="!cropOn" @click="clearCrop()">{{ t('vm.noCrop') }}</button>
-      </div>
-      <div class="vm-slider" v-for="side in (['l', 't', 'r', 'b'] as const)" :key="side">
-        <label>{{ t('vm.side.' + side) }}</label>
-        <input
-          type="range" min="0" max="0.4" step="0.005"
-          :value="crop[side]"
-          @input="crop[side] = Number(($event.target as HTMLInputElement).value); applyCrop()"
-        />
-        <span class="vm-val">{{ pct(crop[side]) }}</span>
       </div>
 
-      <h4>{{ t('vm.screen') }}</h4>
-      <div class="vm-row">
-        <button class="vm-fs" :class="{ active: readingFs }" @click="emit('fullscreen')">
-          ⛶ {{ readingFs ? t('vm.exitFullscreen') : t('vm.fullscreen') }}
-          <span class="vm-key" v-if="!isMobile()">{{ fsKey }}</span>
-        </button>
-        <button class="vm-present" @click="emit('present')">
-          ▶ {{ t('vm.present') }}
-          <span class="vm-key" v-if="!isMobile()">F5</span>
-        </button>
-      </div>
-      <label class="vm-check">
-        <input type="checkbox" v-model="store.settings.keepAwake" />
-        {{ t('vm.keepAwake') }}
-      </label>
-
-      <h4>{{ t('ra.title') }}</h4>
-      <label class="vm-check vm-ruler">
-        <input type="checkbox" v-model="store.settings.aids.ruler" />
-        {{ t('ra.ruler') }}
-        <span class="vm-key" v-if="!isMobile()">L</span>
-      </label>
-      <template v-if="store.settings.aids.ruler">
-        <div class="vm-seg">
-          <button
-            v-for="n in ([1, 3, 5] as const)" :key="n"
-            :class="{ active: store.settings.aids.rulerLines === n }"
-            @click="store.settings.aids.rulerLines = n"
-          >{{ t('ra.lines', { n }) }}</button>
+      <div class="vm-group">
+        <div class="vm-head-row">
+          <h4>{{ t('vm.crop') }}</h4>
+          <button class="vm-mini-toggle" :aria-label="t('vm.crop')" @click="showCropSliders = !showCropSliders">
+            {{ showCropSliders ? '▾' : '▸' }}
+          </button>
         </div>
-        <div class="vm-slider">
-          <label>{{ t('ra.dim') }}</label>
-          <input
-            type="range" min="0.15" max="0.85" step="0.05"
-            :value="store.settings.aids.rulerDim"
-            @input="store.settings.aids.rulerDim = Number(($event.target as HTMLInputElement).value)"
-          />
-          <span class="vm-val">{{ pct(store.settings.aids.rulerDim) }}</span>
+        <div class="vm-row">
+          <button class="vm-pill-btn" :disabled="detecting" @click="autoCrop()">
+            {{ detecting ? t('vm.detecting') : t('vm.autoCrop') }}
+          </button>
+          <button class="vm-pill-btn" :disabled="!cropOn" @click="clearCrop()">{{ t('vm.noCrop') }}</button>
         </div>
-        <label class="vm-check" v-if="!isMobile()">
-          <input type="checkbox" v-model="store.settings.aids.rulerFollow" />
-          {{ t('ra.follow') }}
-        </label>
-        <p class="vm-note">{{ isMobile() ? t('ra.hintTouch') : t('ra.hintKeys') }}</p>
-      </template>
-      <template v-if="!isMobile()">
-        <div class="vm-loupe">
-          <span>{{ t('ra.loupe') }}</span>
-          <div class="vm-seg">
-            <button
-              v-for="z in [2, 3, 4]" :key="z"
-              :class="{ active: store.settings.aids.loupeZoom === z }"
-              @click="store.settings.aids.loupeZoom = z"
-            >{{ z }}×</button>
+        <div v-if="showCropSliders || cropOn" class="vm-crop-grid">
+          <div class="vm-slider" v-for="side in (['l', 't', 'r', 'b'] as const)" :key="side">
+            <label>{{ t('vm.side.' + side) }}</label>
+            <input
+              type="range" min="0" max="0.4" step="0.005"
+              :value="crop[side]"
+              @input="crop[side] = Number(($event.target as HTMLInputElement).value); applyCrop()"
+            />
+            <span class="vm-val">{{ pct(crop[side]) }}</span>
           </div>
         </div>
-        <p class="vm-note">{{ t('ra.loupeHint') }}</p>
-      </template>
-      <div class="vm-row">
-        <button class="vm-cite" @click="emit('cite')">❝ {{ t('ra.cite') }}</button>
       </div>
 
-      <h4>{{ t('vm.autoScroll') }}</h4>
-      <div class="vm-row">
-        <button :class="{ active: autoScrolling }" @click="toggleAutoScroll()">
-          {{ autoScrolling ? t('vm.stop') : t('vm.start') }}
-        </button>
+      <div class="vm-group">
+        <h4>{{ t('vm.screen') }}</h4>
+        <div class="vm-row">
+          <button class="vm-pill-btn vm-fs" :class="{ active: readingFs }" @click="emit('fullscreen')">
+            {{ readingFs ? t('vm.exitFullscreen') : t('vm.fullscreen') }}
+            <span class="vm-key" v-if="!isMobile()">{{ fsKey }}</span>
+          </button>
+          <button class="vm-pill-btn vm-present" @click="emit('present')">
+            {{ t('vm.present') }}
+            <span class="vm-key" v-if="!isMobile()">F5</span>
+          </button>
+        </div>
+        <label class="vm-check">
+          <span>{{ t('vm.keepAwake') }}</span>
+          <input type="checkbox" class="vm-switch" v-model="store.settings.keepAwake" />
+        </label>
       </div>
-      <div class="vm-slider">
-        <label>{{ t('vm.speed') }}</label>
-        <input
-          type="range" min="10" max="400" step="5"
-          :value="store.settings.autoScrollSpeed"
-          @input="setSpeed(Number(($event.target as HTMLInputElement).value))"
-        />
-        <span class="vm-val">{{ store.settings.autoScrollSpeed }}</span>
+
+      <div class="vm-group">
+        <h4>{{ t('ra.title') }}</h4>
+        <label class="vm-check vm-ruler">
+          <span>{{ t('ra.ruler') }} <span class="vm-key" v-if="!isMobile()">L</span></span>
+          <input type="checkbox" class="vm-switch" v-model="store.settings.aids.ruler" />
+        </label>
+        <template v-if="store.settings.aids.ruler">
+          <div class="vm-seg">
+            <button
+              v-for="n in ([1, 3, 5] as const)" :key="n"
+              :class="{ active: store.settings.aids.rulerLines === n }"
+              @click="store.settings.aids.rulerLines = n"
+            >{{ t('ra.lines', { n }) }}</button>
+          </div>
+          <div class="vm-slider">
+            <label>{{ t('ra.dim') }}</label>
+            <input
+              type="range" min="0.15" max="0.85" step="0.05"
+              :value="store.settings.aids.rulerDim"
+              @input="store.settings.aids.rulerDim = Number(($event.target as HTMLInputElement).value)"
+            />
+            <span class="vm-val">{{ pct(store.settings.aids.rulerDim) }}</span>
+          </div>
+          <label class="vm-check" v-if="!isMobile()">
+            <span>{{ t('ra.follow') }}</span>
+            <input type="checkbox" class="vm-switch" v-model="store.settings.aids.rulerFollow" />
+          </label>
+          <p class="vm-note">{{ isMobile() ? t('ra.hintTouch') : t('ra.hintKeys') }}</p>
+        </template>
+        <template v-if="!isMobile()">
+          <div class="vm-loupe">
+            <span>{{ t('ra.loupe') }}</span>
+            <div class="vm-seg">
+              <button
+                v-for="z in [2, 3, 4]" :key="z"
+                :class="{ active: store.settings.aids.loupeZoom === z }"
+                @click="store.settings.aids.loupeZoom = z"
+              >{{ z }}×</button>
+            </div>
+          </div>
+          <p class="vm-note">{{ t('ra.loupeHint') }}</p>
+        </template>
+        <div class="vm-row" style="margin-top:6px;">
+          <button class="vm-pill-btn vm-cite" @click="emit('cite')">❝ {{ t('ra.cite') }}</button>
+        </div>
+      </div>
+
+      <div class="vm-group">
+        <h4>{{ t('vm.autoScroll') }}</h4>
+        <div class="vm-row">
+          <button class="vm-pill-btn" :class="{ active: autoScrolling }" @click="toggleAutoScroll()">
+            {{ autoScrolling ? t('vm.stop') : t('vm.start') }}
+          </button>
+        </div>
+        <div class="vm-slider">
+          <label>{{ t('vm.speed') }}</label>
+          <input
+            type="range" min="10" max="400" step="5"
+            :value="store.settings.autoScrollSpeed"
+            @input="setSpeed(Number(($event.target as HTMLInputElement).value))"
+          />
+          <span class="vm-val">{{ store.settings.autoScrollSpeed }}</span>
+        </div>
       </div>
     </div>
   </div>
